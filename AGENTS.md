@@ -82,8 +82,8 @@ Issue funds as **programmable digital tokens** with spending rules embedded in t
 - [x] Web3.py integration (`blockchain/web3_bridge.py`) — bridge with feature flag (`BLOCKCHAIN_ENABLED=false` by default)
 - [x] Rules Engine — vendor category must match fund type + vendor approval_status check in `/spend`
 - [ ] Fraud Detection module (not required for now)
-- [x] Audit logging — auto-logs on register, issue-fund, spend, approve, reject, apply_fund, approve/deny_fund_request, dispute, resolve_dispute
-- [x] REST API endpoints — 30+ endpoints
+- [x] Audit logging — auto-logs on register, issue-fund, spend, approve, reject
+- [x] REST API endpoints — 20+ endpoints (see full list below)
 - [x] Frontend project scaffold
 - [x] Wallet Management UI (shows real backend data)
 - [x] Government Admin Dashboard UI (issue fund form)
@@ -110,37 +110,12 @@ Issue funds as **programmable digital tokens** with spending rules embedded in t
 - [x] Beneficiary Notifications UI (`/beneficiary/notifications` — transaction-based notification cards with relative timestamps)
 - [x] Sidebar nav updated — Government: 5 links, Auditor: 3, Beneficiary: 5
 - [x] Landing page cleanup — removed decorative "Portal-line" / "Light-line" badge text from portal cards
-- [x] **Fund Request model** (`FundRequest` — user_id, fund_type_id, amount, status pending/approved/denied, reviewed_at)
-- [x] **Fund application endpoints** — `POST /fund-requests`, `GET /fund-requests?user_id=&status=`, `POST /fund-requests/{id}/approve` (auto-issues tokens via shared `credit_wallet` helper), `POST /fund-requests/{id}/deny`
-- [x] **Spend analytics endpoint** — `GET /analytics/{user_id}` (per-category spent/remaining/issued, monthly trend, totals; excludes Refunded tx)
-- [x] **Dispute/Refund** — `POST /transactions/{id}/dispute` (Approved→Disputed), `POST /transactions/{id}/resolve` (action=refund restores wallet balance / clear keeps spent); vs `GET /transactions?status=` filter
-- [x] **Beneficiary Apply for Funds UI** (`/beneficiary/apply` — category+amount form, live application status list)
-- [x] **Government Fund Request Approval UI** (`/admin/requests` — pending/approved/denied filter tabs, Approve/Deny buttons, auto-issue confirmation)
-- [x] **Beneficiary Spend Analytics UI** (`/beneficiary/analytics` — summary cards, hand-rolled conic donut, category utilization bars, monthly trend chart)
-- [x] **Auditor Dispute Resolution UI** (`/auditor/disputes` — disputed tx list with Refund/Clear buttons)
-- [x] **Beneficiary history Dispute button** — `/beneficiary/history` now has an action column; approved tx can be disputed
-- [x] StatusBadge extended — disputed/denied → amber, refunded → cyan
-- [x] Sidebar nav updated — Government: 6 links, Auditor: 4, Beneficiary: 7
-- [x] **Auditor Investigate modal cleanup** — hardcoded `aiConfidence` and canned "Graph Analysis" removed; modal now shows real computed analysis (vs beneficiary history: mean/σ outlier, velocity, vendor concentration; riskScore capped 95). Scripted Freeze/Dismiss buttons removed.
-- [x] **Fraud flag persistence (`FraudFlag` model)** — transaction_id, risk_score, reason, flagged_by, review_status (pending/cleared/confirmed), reviewed_by, review_note, reviewed_at. `POST /transactions/{id}/flag` (auto-dedupe while pending), `GET /fraud-flags?status=`, `POST /fraud-flags/{id}/resolve` (cleared/confirmed + note). Audit actions: `flag_transaction`, `resolve_flag`.
-- [x] **Auditor Flags UI** (`/auditor/flags`) — persisted-flag list (status filter, confirm-misuse/clear buttons with review note, reviewer attribution, risk ring, Export CSV)
-- [x] **Wallet freeze enforcement** — `Wallet.frozen` column; `GET /wallets`, `POST /wallets/{id}/freeze`, `/unfreeze`; `/spend` rejects frozen wallets ("Wallet frozen by auditor"). `GET /wallet/{user_id}` now returns per-category `frozen` + `wallet_id`. Audit actions: `freeze_wallet`, `unfreeze_wallet`.
-- [x] **Auditor Wallets UI** (`/auditor/wallets`) — all wallets w/ beneficiary/category/balance/status, Freeze/Unfreeze buttons, Export CSV
-- [x] **Vendor-concentration (mule) heuristic** — dashboard + Investigate modal flag when ≥3 distinct beneficiaries route funds into one vendor (+20 risk)
-- [x] **Auto-persist suspicious transactions** — Fraud Dashboard auto-POSTs `/transactions/{id}/flag` for every suspicious tx (deduped server-side); "Flagged" chip shown on persisted alerts
-- [x] **Compliance CSV export** — `src/lib/csv.ts` (BOM-prefixed downloads); buttons on Transaction Trail ("Export Compliance Report"), Flags page, Wallets page
-- [x] **Audit Log viewer updated** — full action list + colors (apply_fund, approve/deny_fund_request, dispute, resolve_dispute, update_fund_type, flag_transaction, resolve_flag, freeze/unfreeze_wallet)
-- [x] Sidebar nav updated — Auditor: 6 links (Fraud Dashboard, Flagged Transactions, Wallets & Freeze, Transaction Trail, Disputes, Audit Logs)
-- [x] Fake `.py` test flags cleared from DB; demo data seeds a flagged mule+velocity+high-value cluster (tx 11 ₹4500)
-- [x] **Analytics multi-month bug fixed** — `GET /analytics/{user_id}` crashed with `TypeError: '<' not supported between 'dict' and 'dict'` for any user with transactions in 2+ months (sorted a list of dicts); now sorts by `month` string.
-- [x] **Programmable spend rules (`SpendRule`)** — supersedes the single-field `FundType.spend_limit` (legacy column decommissioned/nulled). One rule per fund category (`spend_rules` table): `max_amount` (₹ cap per single spend) + optional rolling-window frequency cap (`max_count` spends per `window_days`). `GET/PUT /spend-rules` (upsert; `max_count` and `window_days` must be set together; explicit null clears a restriction; `enabled=false` pauses the rule; audit action `update_spend_rule`). `/spend` auto-enforces both: amount over cap → 400 `"Amount ₹X exceeds the {category} spend cap of ₹Y set by the auditor"`; already at `max_count` spends within `window_days` (non-Refunded) → 400 `"{Category}: only N spend(s) allowed every M days — this beneficiary has already reached the auditor-set rule"`. Dashboard + Investigate flag historical breaches: over-cap (+25) and frequency `sameCat > max_count` (+30, `"{Category} frequency rule — N spends in M days (max X)"`). Auditor **Spend Rules UI** (`/auditor/limits`) — edit cap/count/window + enable toggle per category. Pay page shows rule summary in dropdown + hint. Seeded demo rules: Food ₹1000 cap · max 4/day; Medicine ₹2000 cap · max 2 per 21d; Education ₹30000 cap · max 1 per 120d.
-- [x] Sidebar nav updated — Auditor: 7 links (Fraud Dashboard, Flagged Transactions, Spending Limits, Wallets & Freeze, Transaction Trail, Disputes, Audit Logs)
 
 ## Next Up (Priority Order)
 1. ~~**Wire remaining mock pages to real backend**~~ — Done
 2. ~~**Blockchain integration**~~ — Done (Solidity + Web3.py, feature-flagged)
-3. ~~**Auditor: Flag resolution persistence**~~ — Done (FraudFlags table + `POST /transactions/{id}/flag`, `GET /fraud-flags`, `POST /fraud-flags/{id}/resolve`, Auditor Flags UI)
-4. Vendor: Transaction detail view, settlement reports UI
+3. Vendor: Transaction detail view, settlement reports UI
+4. Auditor: Flag resolution persistence (FraudFlags table + backend endpoints)
 5. Government: Bulk fund issuance
 6. Auth: JWT / server-side sessions
 
@@ -315,53 +290,9 @@ Issue funds as **programmable digital tokens** with spending rules embedded in t
 - **Landing Page Cleanup**: Removed decorative "Portal-line" / "Light-line" badge text and label rows from all 4 portal cards (Beneficiary, Vendor, Auditor, Public Transparency).
 - **Verified Build**: Successfully compiled with Next.js Turbopack (`npm run build`) — 24 routes total.
 
-### Session 18 (Fund Lifecycle Completion — Apply → Approve → Issue → Analyze → Dispute)
-- **`FundRequest` model**: user_id FK, fund_type_id FK, amount, status (pending/approved/denied), created_at, reviewed_at. Table auto-created via `Base.metadata.create_all`.
-- **Shared `credit_wallet` helper** in `main.py` — single source of truth for issue-fund and fund-request approval (both call `bridge.issue_fund`); `issue_fund` refactored to use it.
-- **Fund application endpoints**: `POST /fund-requests` (beneficiary-only), `GET /fund-requests?user_id=&status=`, `POST /fund-requests/{id}/approve` (auto-issues tokens + logs `approve_fund_request` + consumes request), `POST /fund-requests/{id}/deny` (logs `deny_fund_request`). Guard against double decisions.
-- **Spend analytics endpoint**: `GET /analytics/{user_id}` returns per-category `spent/remaining/issued`, monthly trend array, totals, transaction count. Excludes `Refunded` transactions from spend totals and trend.
-- **Dispute resolution**: `POST /transactions/{id}/dispute` (Approved→Disputed, logs `dispute`), `POST /transactions/{id}/resolve` with `action=refund` (restores sender wallet balance, →Refunded) or `action=clear` (→Approved). Adds `status` filter to `GET /transactions`.
-- **New pages**: Beneficiary Apply (`/beneficiary/apply`), Government approvals (`/admin/requests` with pending/approved/denied tabs), Beneficiary Analytics (`/beneficiary/analytics` — summary cards, conic-gradient donut, utilization bars, monthly bar chart), Auditor Disputes (`/auditor/disputes` with Refund/Clear).
-- **Beneficiary history** now shows a Dispute button on Approved transactions.
-- **StatusBadge** extended — disputed/denied → amber, refunded → cyan.
-- **Sidebar updated**: Government 6 links, Auditor 4, Beneficiary 7.
-- **Verified**: all new endpoints exercised via API (create→approve→issue→spend→dispute→refund restores balance; deny + clear paths). `npm run build` passed — 28 routes total.
 
 
 
 
 
 
-
-
-### Session 19 (Auditor Enforcement Loop — Flags, Freeze, Mule Heuristic, CSV)
-- **FraudFlag model + persistence**: `FraudFlag` (transaction_id, risk_score, reason, flagged_by, review_status pending/cleared/confirmed, reviewed_by, review_note, reviewed_at). Endpoints: `POST /transactions/{id}/flag` (dedupes while pending), `GET /fraud-flags?status=`, `POST /fraud-flags/{id}/resolve` (cleared/confirmed + note + reviewer). Auto-audits `flag_transaction` / `resolve_flag`.
-- **Wallet freeze**: `Wallet.frozen` column (ALTER TABLE migration); `POST /wallets/{id}/freeze|unfreeze`; `/spend` returns 400 "Wallet frozen by auditor" when frozen. `GET /wallet/{user_id}` + `GET /wallets` expose `frozen`/`wallet_id`. Auto-audits `freeze_wallet`/`unfreeze_wallet`.
-- **Auditor Flags UI** (`/auditor/flags`): persisted flag list, status filter, review-note input, Confirm Misuse / Clear buttons, reviewer attribution, summary cards, Export CSV.
-- **Auditor Wallets UI** (`/auditor/wallets`): all wallets with Freeze/Unfreeze enforcement, Active/Frozen chips, Export CSV.
-- **Mule heuristic**: dashboard + Investigate modal flag any vendor receiving from ≥3 distinct beneficiaries (+20 risk) — "vendors concentration - potential mule staging".
-- **Auto-persist**: Fraud Dashboard POSTs `/transactions/{id}/flag` for every suspicious tx on load (server dedupes); "Flagged" chip on persisted alerts; reviewer resolves them on `/auditor/flags`.
-- **Compliance export**: `src/lib/csv.ts` BOM-prefixed `downloadCsv`; buttons on Trail ("Export Compliance Report"), Flags, Wallets pages.
-- **Audit Log viewer**: full action list + colors (apply_fund, approve/deny_fund_request, dispute, resolve_dispute, update_fund_type, flag_transaction, resolve_flag, freeze/unfreeze_wallet). Auditor sidebar now 6 links.
-- **Demo data**: cleared fake flags; seeded a defensible cluster — mule pattern (3 beneficiaries → Fresh Grocers) + ben's Education velocity spike ₹100/₹150/₹4500 (tx 11 auto-flag 80, pending). Entire happy path verified live (freeze blocks spend → unfreeze restores). `npm run build` passes — 30 routes.
-
-### Session 20 (Category Spending Limits + Analytics Multi-Month Fix)
-- **Bug fix**: `/analytics/{user_id}` crashed with `TypeError: '<' not supported between instances of 'dict' and 'dict'` when a user had transactions across two or more months — `monthly_trend` sorted a list of dicts. Reproduced exactly as "analytics failed to load" after user1 (id 16) made a second-month spend. Fixed with `key=lambda x: x["month"]`.
-- **Per-category spend limits (`FundType.spend_limit`)**: nullable column (ALTER TABLE migration). `GET/POST/PUT /fund-types` carry it; PUT updated to `UpdateFundTypePayload` with `exclude_unset`, so sending `spend_limit: null` clears a limit without touching name/description.
-- **Rules-engine enforcement in `/spend`**: amount above the category limit is rejected automatically — `400 "Amount ₹X exceeds the {category} spending limit of ₹Y set by the auditor"`. Auto-enforced, no manual approval.
-- **Auditor Spending Limits UI** (`/auditor/limits`): per-category table, live edit/save/clear, explainer card, status chips. Auditor sidebar now 7 links.
-- **Fraud heuristic upgraded**: dashboard + Investigate modal now compare each tx against its category spending limit (+25 risk, "Exceeds {category} spending limit") instead of the flat ₹5,000 rule alone (₹5,000 still used as fallback when no limit set).
-- **Pay page transparency**: beneficiary category dropdown + inline hint now show the auditor-set single-spend limit for that category.
-- **Demo data**: seeded limits Food 1000 / Medicine 1500 / Education 3000, which surfaces user16's historical ₹32,500 Education spend + ben's ₹4,500 as over-limit flags (tx 13 + tx 11, both pending).
-- Also killed a lingering duplicate uvicorn leftover listening on port 8000 (stale process serving old code — restart flakiness from the `ChildProcess.kill` quirk). Verified: analytics 200 for multi-month users, over-limit spend rejected live, limit edits round-trip. `npm run build` passed — 31 routes.
-
-### Session 21 (Programmable Spend Rules — Amount Caps + Rolling Frequency Caps)
-- **`SpendRule` model** (`spend_rules` table, one per fund_type, fund_type_id UNIQUE): `max_amount` (₹ single-spend cap, nullable), `max_count` (spends allowed within window, nullable), `window_days` (rolling window, nullable), `description`, `enabled`. **Supersedes `FundType.spend_limit`** — migration carried old values forward into `max_amount` once, then nulled the legacy column. `spend_limit` removed from `/fund-types` request/response payloads entirely.
-- **Endpoints**: `GET /spend-rules` (joined w/ fund-type name), `PUT /spend-rules/{fund_type_id}` (upsert). Validation: `max_count` and `window_days` must be set together (400 otherwise); positive-value checks on cap/count/window; `exclude_unset` so explicit null clears a restriction. Audit action `update_spend_rule`.
-- **`/spend` enforcement (auto, no manual approval)**: amount > `max_amount` → 400 `"Amount ₹X exceeds the {category} spend cap of ₹Y set by the auditor"`; sender already at `max_count` **non-Refunded** same-category spends within `window_days` → 400 `"{Category}: only N spend(s) allowed every M days — this beneficiary has already reached the auditor-set rule"`. Both checks gated on `enabled=True`.
-- **Fraud heuristics upgraded** (dashboard + Investigate modal): each tx compared to its category rule — over-cap (+25, "Exceeds {category} spend cap (₹X)") and frequency breach `sameCat > max_count` within the rolling window (+30, "{Category} frequency rule — N spends in M days (max X)"); ₹5,000 kept as fallback for no-cap categories. Velocity check now filtered to active (Approved/Disputed) statuses; **removed a duplicated vendor-concentration block** (was adding +40 instead of +20).
-- **Auditor Spend Rules UI** (`/auditor/limits`): per-category editor with Spend Cap ₹ + Max Spends + Within (days) + Enabled toggle, auto-generated rule summary, "No restriction"/"Paused" chips. Sidebar label renamed "Spending Limits" → "Spend Rules".
-- **Pay page**: category dropdown + inline hint now show the full rule summary (e.g. "Max ₹30,000 per spend · max 1 Education spend per 120 days").
-- **Demo rules seeded**: Food ₹1,000 cap · max 4/day; Medicine ₹2,000 cap · max 2 per 21d; Education ₹30,000 cap · max 1 per 120d. Live-verified: Education ± frequency rejections (ben + user16), Medicine rejection (user16 at 3/21d), Food cap rejection (₹1,500 > ₹1,000), null-clear + enable-toggle round-trips.
-- **Demo data impact**: with Education "1 per 120 days", ben's tx10/11 (2–3 Education buys in minutes) now flag via frequency (+30) → dashboard flags: tx10 (65), tx11 (65 Velocity+frequency), tx13 (70 high-value+over-cap); tx13 + tx11 stayed pending flags, tx10 auto-persists new.
-- **Cleanup**: test-artifact vendors "Test Vendor Biz" + "Max Foods" (no transactions) flipped approved → rejected so they no longer clutter the pay page / approved lists. Backend restarted fresh (was serving pre-rules code). `npm run build` passed — 31 routes.

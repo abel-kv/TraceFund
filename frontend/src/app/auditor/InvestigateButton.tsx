@@ -1,58 +1,56 @@
-/*
- * Component: InvestigateButton (rendered on /auditor fraud dashboard rows)
- * An "Investigate" button that opens a modal with a deep-dive analysis of
- * a single transaction. The analysis comes from the investigateTransaction
- * server action (app/actions/investigate.ts), which compares the
- * transaction against the beneficiary's own history and the auditor-set
- * spend rules.
- * API endpoints (called inside the server action): GET /transactions/{id},
- * GET /transactions?user_id=, GET /transactions?vendor_id=, GET /spend-rules.
- */
 'use client';
 
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { Button } from '@/components/ui/Button/Button';
-import { investigateTransaction, FraudReport } from '@/app/actions/investigate';
+import { investigateTransaction, takeActionOnTransaction, FraudReport } from '@/app/actions/investigate';
 
-// Props: the transaction id to investigate (passed as a string).
 interface Props {
   txId: string;
 }
 
-// Renders the Investigate button and (when open) the investigation modal via a React portal.
 export function InvestigateButton({ txId }: Props) {
-  // Modal visibility, analysis loading state, error text, the computed fraud report,
-  // and a client-hydration flag (createPortal needs document, which is server-unsafe).
   const [isOpen, setIsOpen] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
   const [report, setReport] = useState<FraudReport | null>(null);
+  const [actionLoading, setActionLoading] = useState(false);
+  const [actionMessage, setActionMessage] = useState('');
   const [mounted, setMounted] = useState(false);
 
-  // Marks the component as hydrated so the modal portal only renders on the client.
   useEffect(() => {
     setMounted(true);
   }, []);
 
-  // Opens the modal and invokes the server action to compute the real fraud report for this transaction.
   const handleInvestigate = async () => {
     setIsOpen(true);
     setLoading(true);
-    setError('');
-    setReport(null);
-
+    setActionMessage('');
+    
     try {
       const data = await investigateTransaction(txId);
       setReport(data);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load analysis');
+      console.error(err);
     } finally {
       setLoading(false);
     }
   };
 
-  // Modal overlay + card: transaction details, heuristic risk score, triggered rules, and the narrative analysis.
+  const handleAction = async (action: 'FREEZE' | 'DISMISS') => {
+    setActionLoading(true);
+    try {
+      const result = await takeActionOnTransaction(txId, action);
+      setActionMessage(result.message);
+      if (report) {
+        setReport({ ...report, status: action === 'FREEZE' ? 'Frozen' : 'Dismissed' });
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
   const modalContent = isOpen ? (
     <div style={{
       position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
@@ -64,29 +62,27 @@ export function InvestigateButton({ txId }: Props) {
         background: 'var(--bg-primary)',
         border: '1px solid var(--border-light)',
         borderRadius: 'var(--radius-lg)',
-        width: '90%', maxWidth: '560px',
+        width: '90%', maxWidth: '600px',
         padding: '2rem',
         position: 'relative',
         boxShadow: '0 20px 40px rgba(0,0,0,0.5)'
       }}>
-        <button
+        <button 
           onClick={() => setIsOpen(false)}
           style={{ position: 'absolute', top: '1rem', right: '1rem', background: 'none', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer', fontSize: '1.5rem' }}
         >
           &times;
         </button>
 
-        <h2 style={{ fontSize: '1.5rem', marginBottom: '1.5rem', fontWeight: 600 }}>Transaction Investigation</h2>
+        <h2 style={{ fontSize: '1.5rem', marginBottom: '1.5rem', fontWeight: 600 }}>AI Fraud Analysis</h2>
 
         {loading ? (
           <div style={{ textAlign: 'center', padding: '3rem 0', color: 'var(--accent-primary)' }}>
-            <div className="animate-pulse">Analyzing against beneficiary history...</div>
+            <div className="animate-pulse">Analyzing Graph Sub-network...</div>
           </div>
-        ) : error ? (
-          <div style={{ textAlign: 'center', padding: '2rem 0', color: 'var(--accent-danger)' }}>{error}</div>
         ) : report ? (
           <div className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-
+            
             <div style={{ padding: '1rem', background: 'rgba(255,255,255,0.03)', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-light)', fontSize: '0.9rem' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.25rem' }}>
                 <span style={{ color: 'var(--text-secondary)' }}>Vendor</span>
@@ -106,15 +102,21 @@ export function InvestigateButton({ txId }: Props) {
               </div>
             </div>
 
-            <div style={{ padding: '1rem', background: 'rgba(255,255,255,0.03)', borderRadius: 'var(--radius-md)', border: '1px solid rgba(248, 113, 113, 0.25)' }}>
-              <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>Heuristic Risk Score</p>
-              <p style={{ fontSize: '2rem', fontWeight: 700, color: report.riskScore >= 60 ? 'var(--accent-danger)' : report.riskScore >= 30 ? 'var(--accent-warning)' : 'var(--accent-success)' }}>
-                {report.riskScore}
-              </p>
+            <div style={{ display: 'flex', gap: '1rem' }}>
+              <div style={{ flex: 1, padding: '1rem', background: 'rgba(255,255,255,0.03)', borderRadius: 'var(--radius-md)', border: '1px solid rgba(248, 113, 113, 0.2)' }}>
+                <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>Risk Score</p>
+                <p style={{ fontSize: '2rem', fontWeight: 700, color: 'var(--accent-danger)' }}>{report.riskScore}</p>
+              </div>
+              <div style={{ flex: 1, padding: '1rem', background: 'rgba(255,255,255,0.03)', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-light)' }}>
+                <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>Review Status</p>
+                <p style={{ fontSize: '1.25rem', fontWeight: 600, color: report.status === 'Frozen' ? 'var(--accent-danger)' : report.status === 'Dismissed' ? 'var(--accent-success)' : 'var(--text-primary)', marginTop: '0.5rem' }}>
+                  {report.status === 'Frozen' ? 'Frozen' : report.status === 'Dismissed' ? 'Reviewed' : 'Pending Review'}
+                </p>
+              </div>
             </div>
 
             <div>
-              <h4 style={{ fontSize: '1rem', fontWeight: 600, marginBottom: '0.5rem' }}>Triggered Rules</h4>
+              <h4 style={{ fontSize: '1rem', fontWeight: 600, marginBottom: '0.5rem' }}>Triggered Flags</h4>
               <ul style={{ listStyleType: 'disc', paddingLeft: '1.5rem', color: 'var(--text-secondary)' }}>
                 {report.flags.map((flag, idx) => (
                   <li key={idx} style={{ marginBottom: '0.25rem' }}>{flag}</li>
@@ -123,15 +125,38 @@ export function InvestigateButton({ txId }: Props) {
             </div>
 
             <div>
-              <h4 style={{ fontSize: '1rem', fontWeight: 600, marginBottom: '0.5rem' }}>Analysis</h4>
+              <h4 style={{ fontSize: '1rem', fontWeight: 600, marginBottom: '0.5rem' }}>Graph Analysis</h4>
               <p style={{ color: 'var(--text-secondary)', lineHeight: 1.6, fontSize: '0.875rem', background: 'rgba(255,255,255,0.03)', padding: '1rem', borderRadius: 'var(--radius-md)' }}>
-                {report.analysis}
+                {report.graphAnalysis}
               </p>
             </div>
 
-            <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', fontStyle: 'italic' }}>
-              This analysis is computed from the beneficiary's transaction history. Enforcement actions are handled on the Disputes screen.
-            </p>
+            {actionMessage && (
+              <div style={{ padding: '1rem', borderRadius: 'var(--radius-md)', background: report.status === 'Frozen' ? 'rgba(248, 113, 113, 0.1)' : 'rgba(52, 211, 153, 0.1)', color: report.status === 'Frozen' ? 'var(--accent-danger)' : 'var(--accent-success)' }}>
+                {actionMessage}
+              </div>
+            )}
+
+            {report.status === 'Pending' && (
+              <div style={{ display: 'flex', gap: '1rem', marginTop: '1rem' }}>
+                <Button 
+                  fullWidth 
+                  style={{ background: 'var(--accent-danger)' }} 
+                  onClick={() => handleAction('FREEZE')}
+                  disabled={actionLoading}
+                >
+                  {actionLoading ? 'Processing...' : 'Freeze Funds'}
+                </Button>
+                <Button 
+                  fullWidth 
+                  variant="secondary"
+                  onClick={() => handleAction('DISMISS')}
+                  disabled={actionLoading}
+                >
+                  {actionLoading ? 'Processing...' : 'Dismiss Alert'}
+                </Button>
+              </div>
+            )}
           </div>
         ) : null}
       </div>
@@ -144,7 +169,6 @@ export function InvestigateButton({ txId }: Props) {
         Investigate
       </Button>
 
-      {/* Portal the modal into document.body once hydrated and open */}
       {mounted && isOpen && createPortal(modalContent, document.body)}
     </>
   );

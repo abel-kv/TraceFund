@@ -1,14 +1,13 @@
-/* Beneficiary Notifications (route: /beneficiary/notifications) — activity feed derived from the beneficiary's transactions. Calls GET /transactions?user_id={id}. */
 "use client";
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Card, CardContent } from "@/components/ui/Card/Card";
-import { StatusBadge } from "@/components/ui/Table/Table";
 import { API_URL } from "@/lib/api";
 
 interface Notification {
   id: number;
+  type: "payment" | "received";
   vendor_name: string;
   fund_type: string;
   amount: number;
@@ -20,7 +19,6 @@ interface Notification {
 export default function BeneficiaryNotificationsPage() {
   const router = useRouter();
   const [notifications, setNotifications] = useState<Notification[]>([]);
-  const [filter, setFilter] = useState("All");
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -33,12 +31,13 @@ export default function BeneficiaryNotificationsPage() {
       .then((txs) => {
         const mapped: Notification[] = txs.map((tx: { id: number; amount: number; fund_type: string; vendor_name: string; status: string; date: string }) => ({
           id: tx.id,
+          type: "payment" as const,
           vendor_name: tx.vendor_name,
           fund_type: tx.fund_type,
           amount: tx.amount,
           status: tx.status,
           date: tx.date,
-          message: `Paid ₹${tx.amount.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} to ${tx.vendor_name} for ${tx.fund_type}`,
+          message: `Paid ₹${tx.amount.toFixed(2)} to ${tx.vendor_name} for ${tx.fund_type}`,
         }));
         setNotifications(mapped);
       })
@@ -48,7 +47,8 @@ export default function BeneficiaryNotificationsPage() {
   function formatDate(iso: string) {
     if (!iso) return "—";
     const d = new Date(iso);
-    const diffMs = Date.now() - d.getTime();
+    const now = new Date();
+    const diffMs = now.getTime() - d.getTime();
     const diffMins = Math.floor(diffMs / 60000);
     const diffHrs = Math.floor(diffMins / 60);
     const diffDays = Math.floor(diffHrs / 24);
@@ -62,75 +62,79 @@ export default function BeneficiaryNotificationsPage() {
 
   if (loading) return <div style={{ textAlign: "center", padding: "4rem", color: "var(--text-secondary)" }}>Loading...</div>;
 
-  const filtered = filter === "All" ? notifications : notifications.filter(n => n.status === filter);
-
   return (
-    <div className="tf-page" style={{ maxWidth: "860px" }}>
-      <div className="tf-header">
-        <div className="tf-header-left">
-          <h1 className="tf-title">Notifications</h1>
-          <p className="tf-subtitle">Real-time payment confirmations, disputes, and refund updates</p>
-        </div>
-        <span className="tf-pill tf-pill-cyan">{notifications.length} Events</span>
-      </div>
+    <div style={{ maxWidth: "700px", margin: "0 auto" }}>
+      <h1 style={{ fontSize: "2rem", marginBottom: "2rem", fontWeight: 600 }}>Notifications</h1>
 
-      <div className="tf-filter-tabs">
-        {["All", "Approved", "Disputed", "Refunded"].map(tab => (
-          <button
-            key={tab}
-            type="button"
-            className={`tf-tab ${filter === tab ? "tf-tab-active" : ""}`}
-            onClick={() => setFilter(tab)}
-          >
-            {tab}
-          </button>
-        ))}
-      </div>
-
-      {filtered.length === 0 ? (
+      {notifications.length === 0 ? (
         <Card>
-          <CardContent style={{ textAlign: "center", padding: "3rem" }}>
-            <p style={{ color: "var(--text-secondary)", fontSize: "1rem" }}>No notifications yet</p>
-            <p style={{ color: "var(--text-secondary)", fontSize: "0.85rem", marginTop: "0.4rem" }}>
-              Transaction activity will appear here automatically.
-            </p>
+          <CardContent>
+            <div style={{ textAlign: "center", padding: "3rem" }}>
+              <div style={{ marginBottom: "1rem" }}>
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" style={{ color: "var(--text-secondary)" }}>
+                  <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                  <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                </svg>
+              </div>
+              <p style={{ color: "var(--text-secondary)", fontSize: "1rem" }}>No notifications yet</p>
+              <p style={{ color: "var(--text-secondary)", fontSize: "0.85rem", marginTop: "0.5rem" }}>
+                Transaction activity will appear here
+              </p>
+            </div>
           </CardContent>
         </Card>
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
-          {filtered.map((n) => (
+          {notifications.map((n) => (
             <Card key={n.id} style={{
-              padding: "1.1rem 1.35rem",
               borderLeft: n.status === "Approved"
                 ? "3px solid var(--accent-success)"
-                : n.status === "Disputed"
-                ? "3px solid var(--accent-warning)"
-                : "3px solid var(--accent-primary)",
+                : "3px solid rgba(255,255,255,0.1)",
             }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "1rem", flexWrap: "wrap" }}>
-                <div style={{ display: "flex", gap: "0.95rem", alignItems: "center" }}>
-                  <div style={{
-                    width: "38px", height: "38px", borderRadius: "10px", flexShrink: 0,
-                    background: n.status === "Approved" ? "rgba(52, 211, 153, 0.14)" : n.status === "Disputed" ? "rgba(251, 191, 36, 0.14)" : "rgba(0, 229, 255, 0.14)",
-                    color: n.status === "Approved" ? "var(--accent-success)" : n.status === "Disputed" ? "var(--accent-warning)" : "var(--accent-primary)",
-                    display: "flex", alignItems: "center", justifyContent: "center",
-                  }}>
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      {n.status === "Approved" ? <polyline points="20 6 9 17 4 12" /> : <circle cx="12" cy="12" r="9" />}
-                    </svg>
-                  </div>
-                  <div>
-                    <p style={{ fontWeight: 500, marginBottom: "0.3rem" }}>{n.message}</p>
-                    <div style={{ display: "flex", gap: "0.75rem", alignItems: "center" }}>
-                      <StatusBadge status={n.status} />
-                      <span style={{ fontSize: "0.78rem", color: "var(--text-secondary)" }}>TraceID #TX-{n.id}</span>
+              <CardContent style={{ padding: "1.25rem 1.5rem" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "1rem" }}>
+                  <div style={{ display: "flex", gap: "1rem", alignItems: "flex-start" }}>
+                    <div style={{
+                      width: "40px", height: "40px", borderRadius: "50%", flexShrink: 0,
+                      background: n.status === "Approved" ? "rgba(52, 211, 153, 0.15)" : "rgba(248, 113, 113, 0.15)",
+                      display: "flex", alignItems: "center", justifyContent: "center",
+                    }}>
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{
+                        color: n.status === "Approved" ? "var(--accent-success)" : "var(--accent-danger)",
+                      }}>
+                        {n.status === "Approved" ? (
+                          <polyline points="20 6 9 17 4 12" />
+                        ) : (
+                          <>
+                            <circle cx="12" cy="12" r="10" />
+                            <line x1="15" y1="9" x2="9" y2="15" />
+                            <line x1="9" y1="9" x2="15" y2="15" />
+                          </>
+                        )}
+                      </svg>
+                    </div>
+                    <div>
+                      <p style={{ fontWeight: 500, marginBottom: "0.25rem" }}>{n.message}</p>
+                      <div style={{ display: "flex", gap: "1rem", alignItems: "center" }}>
+                        <span style={{
+                          fontSize: "0.75rem", fontWeight: 600, padding: "0.15rem 0.5rem",
+                          borderRadius: "999px", textTransform: "capitalize",
+                          background: n.status === "Approved" ? "rgba(52, 211, 153, 0.15)" : "rgba(248, 113, 113, 0.15)",
+                          color: n.status === "Approved" ? "var(--accent-success)" : "var(--accent-danger)",
+                        }}>
+                          {n.status}
+                        </span>
+                        <span style={{ fontSize: "0.8rem", color: "var(--text-secondary)" }}>
+                          Tx #{n.id}
+                        </span>
+                      </div>
                     </div>
                   </div>
+                  <span style={{ fontSize: "0.8rem", color: "var(--text-secondary)", whiteSpace: "nowrap" }}>
+                    {formatDate(n.date)}
+                  </span>
                 </div>
-                <span style={{ fontSize: "0.8rem", color: "var(--text-secondary)", whiteSpace: "nowrap" }}>
-                  {formatDate(n.date)}
-                </span>
-              </div>
+              </CardContent>
             </Card>
           ))}
         </div>

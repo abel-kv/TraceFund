@@ -4,7 +4,6 @@ import { useState, useEffect, FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/Card/Card";
 import { Button } from "@/components/ui/Button/Button";
-import { Input } from "@/components/ui/Input/Input";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table/Table";
 import { API_URL } from "@/lib/api";
 
@@ -104,136 +103,133 @@ export default function FundTypesPage() {
   if (loading) return <div style={{ textAlign: "center", padding: "4rem", color: "var(--text-secondary)" }}>Loading...</div>;
 
   return (
-    <div className="tf-page">
-      <div className="tf-header">
-        <div className="tf-header-left">
-          <h1 className="tf-title">Fund Type Management</h1>
-          <p className="tf-subtitle">Define programmable subsidy categories enforced by smart contract & rules engine</p>
-        </div>
-        <span className="tf-pill tf-pill-cyan">{fundTypes.length} Categories</span>
-      </div>
+    <div>
+      <h1 style={{ fontSize: "2rem", marginBottom: "2rem", fontWeight: 600 }}>Fund Type Management</h1>
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: "1.5rem", alignItems: "start" }}>
-        <Card>
-          <CardHeader>
-            <CardTitle>Create Fund Type</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handleCreate} style={{ display: "flex", flexDirection: "column", gap: "1.15rem" }}>
-              <Input
-                label="Category Name"
+      <Card style={{ marginBottom: "2rem" }}>
+        <CardHeader>
+          <CardTitle>Create Fund Type</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleCreate} style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}>
+            <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
+              <label style={{ fontSize: "0.875rem", fontWeight: 500, color: "var(--text-secondary)" }}>Name</label>
+              <input
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 required
                 placeholder="e.g. Food, Medicine, Education"
+                style={{ width: "100%", padding: "0.875rem 1rem", borderRadius: "var(--radius-md)", background: "rgba(0,0,0,0.4)", border: "1px solid var(--border-light)", color: "var(--text-primary)", fontSize: "1rem", outline: "none", fontFamily: "var(--font-family)" }}
               />
-              <Input
-                label="Description"
+            </div>
+            <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
+              <label style={{ fontSize: "0.875rem", fontWeight: 500, color: "var(--text-secondary)" }}>Description</label>
+              <input
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                placeholder="Optional purpose description"
+                placeholder="Optional description"
+                style={{ width: "100%", padding: "0.875rem 1rem", borderRadius: "var(--radius-md)", background: "rgba(0,0,0,0.4)", border: "1px solid var(--border-light)", color: "var(--text-primary)", fontSize: "1rem", outline: "none", fontFamily: "var(--font-family)" }}
               />
-              <Button type="submit" fullWidth disabled={submitting}>
-                {submitting ? "Creating..." : "Create Fund Type"}
-              </Button>
-            </form>
-            {message && (
-              <p style={{ marginTop: "1rem", padding: "0.75rem 1rem", borderRadius: "var(--radius-md)",
-                background: message.startsWith("Error") ? "rgba(248, 113, 113, 0.15)" : "rgba(52, 211, 153, 0.15)",
-                border: message.startsWith("Error") ? "1px solid rgba(248, 113, 113, 0.3)" : "1px solid rgba(52, 211, 153, 0.3)",
-                color: message.startsWith("Error") ? "var(--accent-danger)" : "var(--accent-success)" }}>
-                {message}
-              </p>
-            )}
-          </CardContent>
-        </Card>
+            </div>
+            <Button type="submit" fullWidth disabled={submitting} style={{ marginTop: "0.5rem" }}>
+              {submitting ? "Creating..." : "Create Fund Type"}
+            </Button>
+          </form>
+          {message && (
+            <p style={{ marginTop: "1rem", padding: "0.75rem 1rem", borderRadius: "var(--radius-md)",
+              background: message.startsWith("Error") ? "rgba(248, 113, 113, 0.15)" : "rgba(52, 211, 153, 0.15)",
+              color: message.startsWith("Error") ? "var(--accent-danger)" : "var(--accent-success)" }}>
+              {message}
+            </p>
+          )}
+        </CardContent>
+      </Card>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Existing Fund Types ({fundTypes.length})</CardTitle>
-          </CardHeader>
-          <CardContent style={{ padding: 0 }}>
-            <Table>
-              <TableHeader>
+      <Card>
+        <CardHeader>
+          <CardTitle>Existing Fund Types ({fundTypes.length})</CardTitle>
+        </CardHeader>
+        <CardContent style={{ padding: 0 }}>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>ID</TableHead>
+                <TableHead>Name</TableHead>
+                <TableHead>Description</TableHead>
+                <TableHead>Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {fundTypes.length === 0 ? (
                 <TableRow>
-                  <TableHead>ID</TableHead>
-                  <TableHead>Name</TableHead>
-                  <TableHead>Description</TableHead>
-                  <TableHead>Actions</TableHead>
+                  <TableCell colSpan={4} style={{ textAlign: "center", color: "var(--text-secondary)", padding: "2rem" }}>
+                    No fund types created yet
+                  </TableCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {fundTypes.length === 0 ? (
-                  <TableRow>
-                    <TableCell colSpan={4} style={{ textAlign: "center", color: "var(--text-secondary)", padding: "2rem" }}>
-                      No fund types created yet
+              ) : (
+                fundTypes.map((ft) => (
+                  <TableRow key={ft.id}>
+                    <TableCell style={{ fontFamily: "var(--font-mono)" }}>#{ft.id}</TableCell>
+                    <TableCell>
+                      {editingId === ft.id ? (
+                        <input
+                          value={editName}
+                          onChange={(e) => setEditName(e.target.value)}
+                          style={{ padding: "0.5rem", borderRadius: "var(--radius-md)", background: "rgba(0,0,0,0.4)", border: "1px solid var(--border-light)", color: "var(--text-primary)", fontSize: "0.9rem", outline: "none", fontFamily: "var(--font-family)" }}
+                        />
+                      ) : (
+                        ft.name
+                      )}
+                    </TableCell>
+                    <TableCell style={{ color: "var(--text-secondary)", maxWidth: "300px" }}>
+                      {editingId === ft.id ? (
+                        <input
+                          value={editDesc}
+                          onChange={(e) => setEditDesc(e.target.value)}
+                          style={{ width: "100%", padding: "0.5rem", borderRadius: "var(--radius-md)", background: "rgba(0,0,0,0.4)", border: "1px solid var(--border-light)", color: "var(--text-primary)", fontSize: "0.9rem", outline: "none", fontFamily: "var(--font-family)" }}
+                        />
+                      ) : (
+                        ft.description || "—"
+                      )}
+                    </TableCell>
+                    <TableCell>
+                      <div style={{ display: "flex", gap: "0.5rem" }}>
+                        {editingId === ft.id ? (
+                          <>
+                            <Button onClick={() => handleUpdate(ft.id)} disabled={savingEdit} style={{ padding: "0.4rem 1rem", fontSize: "0.8rem" }}>
+                              {savingEdit ? "Saving..." : "Save"}
+                            </Button>
+                            <Button variant="secondary" onClick={() => setEditingId(null)} style={{ padding: "0.4rem 1rem", fontSize: "0.8rem" }}>
+                              Cancel
+                            </Button>
+                          </>
+                        ) : (
+                          <>
+                            <Button
+                              variant="secondary"
+                              onClick={() => { setEditingId(ft.id); setEditName(ft.name); setEditDesc(ft.description); }}
+                              style={{ padding: "0.4rem 1rem", fontSize: "0.8rem" }}
+                            >
+                              Edit
+                            </Button>
+                            <Button
+                              variant="danger"
+                              onClick={() => handleDelete(ft.id, ft.name)}
+                              style={{ padding: "0.4rem 1rem", fontSize: "0.8rem" }}
+                            >
+                              Delete
+                            </Button>
+                          </>
+                        )}
+                      </div>
                     </TableCell>
                   </TableRow>
-                ) : (
-                  fundTypes.map((ft) => (
-                    <TableRow key={ft.id}>
-                      <TableCell style={{ color: "var(--text-secondary)", fontWeight: 600 }}>#{ft.id}</TableCell>
-                      <TableCell style={{ fontWeight: 500 }}>
-                        {editingId === ft.id ? (
-                          <input
-                            value={editName}
-                            onChange={(e) => setEditName(e.target.value)}
-                            style={{ padding: "0.45rem 0.65rem", borderRadius: "8px", background: "#FFFFFF", border: "1px solid #E4E2DC", color: "#11181C", fontSize: "0.9rem", outline: "none", fontFamily: "var(--font-family)" }}
-                          />
-                        ) : (
-                          ft.name
-                        )}
-                      </TableCell>
-                      <TableCell style={{ color: "var(--text-secondary)", maxWidth: "260px" }}>
-                        {editingId === ft.id ? (
-                          <input
-                            value={editDesc}
-                            onChange={(e) => setEditDesc(e.target.value)}
-                            style={{ width: "100%", padding: "0.45rem 0.65rem", borderRadius: "8px", background: "#FFFFFF", border: "1px solid #E4E2DC", color: "#11181C", fontSize: "0.9rem", outline: "none", fontFamily: "var(--font-family)" }}
-                          />
-                        ) : (
-                          ft.description || "—"
-                        )}
-                      </TableCell>
-                      <TableCell>
-                        <div style={{ display: "flex", gap: "0.5rem" }}>
-                          {editingId === ft.id ? (
-                            <>
-                              <Button onClick={() => handleUpdate(ft.id)} disabled={savingEdit} style={{ padding: "0.4rem 0.85rem", fontSize: "0.8rem" }}>
-                                {savingEdit ? "Saving..." : "Save"}
-                              </Button>
-                              <Button variant="secondary" onClick={() => setEditingId(null)} style={{ padding: "0.4rem 0.85rem", fontSize: "0.8rem" }}>
-                                Cancel
-                              </Button>
-                            </>
-                          ) : (
-                            <>
-                              <Button
-                                variant="secondary"
-                                onClick={() => { setEditingId(ft.id); setEditName(ft.name); setEditDesc(ft.description); }}
-                                style={{ padding: "0.4rem 0.85rem", fontSize: "0.8rem" }}
-                              >
-                                Edit
-                              </Button>
-                              <Button
-                                variant="danger"
-                                onClick={() => handleDelete(ft.id, ft.name)}
-                                style={{ padding: "0.4rem 0.85rem", fontSize: "0.8rem" }}
-                              >
-                                Delete
-                              </Button>
-                            </>
-                          )}
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  ))
-                )}
-              </TableBody>
-            </Table>
-          </CardContent>
-        </Card>
-      </div>
+                ))
+              )}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
     </div>
   );
 }

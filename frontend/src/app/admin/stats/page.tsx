@@ -47,41 +47,52 @@ export default function AdminStatsPage() {
   const utilization = stats.total_issued > 0 ? ((stats.total_spent / stats.total_issued) * 100).toFixed(1) : "0";
 
   return (
-    <div className="tf-page">
-      <div className="tf-header">
-        <div className="tf-header-left">
-          <h1 className="tf-title">System Statistics</h1>
-          <p className="tf-subtitle">Live disbursement metrics, participant counts, and category utilization</p>
-        </div>
-        <span className="tf-pill">{utilization}% Overall Utilization</span>
-      </div>
+    <div>
+      <h1 style={{ fontSize: "2rem", marginBottom: "2rem", fontWeight: 600 }}>Dashboard Statistics</h1>
 
-      <div className="tf-kpi-grid">
-        <div className="tf-kpi-card" style={{ borderColor: "#E4E2DC" }}>
-          <span className="tf-kpi-label">Total Issued</span>
-          <span className="tf-kpi-value" style={{ color: "#14532D" }}>₹{stats.total_issued.toLocaleString("en-IN")}</span>
-          <span className="tf-kpi-hint">Allocated across all wallets</span>
-        </div>
-        <div className="tf-kpi-card" style={{ borderColor: "#BBF7D0" }}>
-          <span className="tf-kpi-label">Total Spent</span>
-          <span className="tf-kpi-value" style={{ color: "#15803D" }}>₹{stats.total_spent.toLocaleString("en-IN")}</span>
-          <span className="tf-kpi-hint">{utilization}% of issued funds</span>
-        </div>
-        <div className="tf-kpi-card">
-          <span className="tf-kpi-label">Total Users</span>
-          <span className="tf-kpi-value">{stats.total_users}</span>
-          <span className="tf-kpi-hint">{stats.beneficiaries} beneficiaries</span>
-        </div>
-        <div className="tf-kpi-card">
-          <span className="tf-kpi-label">Approved Vendors</span>
-          <span className="tf-kpi-value">{stats.vendors_approved}</span>
-          <span className="tf-kpi-hint">{stats.vendors_pending} pending approval</span>
-        </div>
-        <div className="tf-kpi-card">
-          <span className="tf-kpi-label">Total Transactions</span>
-          <span className="tf-kpi-value">{stats.total_transactions}</span>
-          <span className="tf-kpi-hint">Verified ledger transfers</span>
-        </div>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: "1.5rem", marginBottom: "2rem" }}>
+        <Card>
+          <CardContent style={{ padding: "1.5rem" }}>
+            <p style={{ fontSize: "0.85rem", color: "var(--text-secondary)", marginBottom: "0.5rem" }}>Total Users</p>
+            <h2 style={{ fontSize: "2rem", fontWeight: 700 }}>{stats.total_users}</h2>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardContent style={{ padding: "1.5rem" }}>
+            <p style={{ fontSize: "0.85rem", color: "var(--text-secondary)", marginBottom: "0.5rem" }}>Beneficiaries</p>
+            <h2 style={{ fontSize: "2rem", fontWeight: 700 }}>{stats.beneficiaries}</h2>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardContent style={{ padding: "1.5rem" }}>
+            <p style={{ fontSize: "0.85rem", color: "var(--text-secondary)", marginBottom: "0.5rem" }}>Vendors (Approved / Pending)</p>
+            <h2 style={{ fontSize: "2rem", fontWeight: 700 }}>{stats.vendors_approved} / {stats.vendors_pending}</h2>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardContent style={{ padding: "1.5rem" }}>
+            <p style={{ fontSize: "0.85rem", color: "var(--text-secondary)", marginBottom: "0.5rem" }}>Total Transactions</p>
+            <h2 style={{ fontSize: "2rem", fontWeight: 700 }}>{stats.total_transactions}</h2>
+          </CardContent>
+        </Card>
+
+        <Card style={{ background: "rgba(15, 23, 42, 0.8)", border: "2px solid rgba(6, 182, 212, 0.6)" }}>
+          <CardContent style={{ padding: "1.5rem" }}>
+            <p style={{ fontSize: "0.85rem", color: "var(--text-secondary)", marginBottom: "0.5rem" }}>Total Issued</p>
+            <h2 style={{ fontSize: "2rem", fontWeight: 700, color: "var(--accent-primary)" }}>₹{stats.total_issued.toLocaleString("en-IN")}</h2>
+          </CardContent>
+        </Card>
+
+        <Card style={{ background: "rgba(15, 23, 42, 0.8)", border: "2px solid rgba(52, 211, 153, 0.6)" }}>
+          <CardContent style={{ padding: "1.5rem" }}>
+            <p style={{ fontSize: "0.85rem", color: "var(--text-secondary)", marginBottom: "0.5rem" }}>Total Spent</p>
+            <h2 style={{ fontSize: "2rem", fontWeight: 700, color: "var(--accent-success)" }}>₹{stats.total_spent.toLocaleString("en-IN")}</h2>
+            <p style={{ fontSize: "0.8rem", color: "var(--text-secondary)", marginTop: "0.25rem" }}>{utilization}% utilization</p>
+          </CardContent>
+        </Card>
       </div>
 
       <Card>
@@ -112,16 +123,16 @@ export default function AdminStatsPage() {
                   const pct = ft.issued > 0 ? ((ft.spent / ft.issued) * 100).toFixed(1) : "0";
                   return (
                     <TableRow key={ft.name}>
-                      <TableCell style={{ fontWeight: 600 }}>{ft.name}</TableCell>
+                      <TableCell style={{ fontWeight: 500 }}>{ft.name}</TableCell>
                       <TableCell>₹{ft.issued.toLocaleString("en-IN")}</TableCell>
-                      <TableCell style={{ color: "var(--accent-success)", fontWeight: 600 }}>₹{ft.spent.toLocaleString("en-IN")}</TableCell>
+                      <TableCell style={{ color: "var(--accent-success)" }}>₹{ft.spent.toLocaleString("en-IN")}</TableCell>
                       <TableCell>₹{remaining.toLocaleString("en-IN")}</TableCell>
                       <TableCell>
                         <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
-                          <div style={{ width: "100px", height: "7px", borderRadius: "999px", background: "#E4E2DC", overflow: "hidden" }}>
-                            <div style={{ width: `${Math.min(100, Number(pct))}%`, height: "100%", background: "var(--gradient-brand)", borderRadius: "999px" }} />
+                          <div style={{ width: "80px", height: "6px", borderRadius: "3px", background: "rgba(255,255,255,0.08)", overflow: "hidden" }}>
+                            <div style={{ width: `${Math.min(100, Number(pct))}%`, height: "100%", background: "var(--accent-primary)", borderRadius: "3px" }} />
                           </div>
-                          <span style={{ fontSize: "0.84rem", color: "var(--text-secondary)" }}>{pct}%</span>
+                          <span style={{ fontSize: "0.85rem", color: "var(--text-secondary)" }}>{pct}%</span>
                         </div>
                       </TableCell>
                     </TableRow>

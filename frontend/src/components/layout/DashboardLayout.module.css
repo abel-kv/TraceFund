@@ -4,20 +4,26 @@
   width: 100%;
   padding: 1.25rem;
   gap: 1.5rem;
-  background-color: #F7F6F2;
+  background-color: #040711;
+  background-image: 
+    radial-gradient(circle at 15% 30%, rgba(0, 229, 255, 0.07), transparent 40%),
+    radial-gradient(circle at 85% 70%, rgba(2, 132, 199, 0.07), transparent 40%);
+  background-attachment: fixed;
   font-family: var(--font-family, 'Outfit', sans-serif);
 }
 
 .sidebar {
   width: 250px;
-  background: #FFFFFF;
-  border: 1px solid #E4E2DC;
-  border-radius: 20px;
-  padding: 1.75rem 1.15rem;
+  background: rgba(10, 16, 28, 0.75);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 24px;
+  padding: 2rem 1.25rem;
   display: flex;
   flex-direction: column;
-  gap: 2rem;
-  box-shadow: 0 4px 20px rgba(17, 24, 28, 0.04);
+  gap: 2.5rem;
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
   position: sticky;
   top: 1.25rem;
   height: calc(100vh - 2.5rem);
@@ -25,48 +31,52 @@
 }
 
 .logo {
-  font-size: 1.5rem;
+  font-size: 1.6rem;
   font-weight: 700;
-  color: #11181C;
+  color: #ffffff;
   display: flex;
   align-items: center;
-  gap: 0.55rem;
+  gap: 0.5rem;
   padding: 0 0.5rem;
 }
 
 .logo span {
-  color: #14532D;
+  background: linear-gradient(135deg, #00E5FF 0%, #0284C7 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
 
 .nav {
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
+  gap: 0.6rem;
 }
 
 .navLink {
-  padding: 0.72rem 1rem;
-  border-radius: 12px;
-  color: #525866;
+  padding: 0.8rem 1.1rem;
+  border-radius: 9999px;
+  color: #94a3b8;
   font-weight: 500;
-  font-size: 0.92rem;
-  transition: all 0.15s ease;
+  font-size: 0.925rem;
+  transition: all 0.2s ease;
   display: flex;
   align-items: center;
-  gap: 0.8rem;
+  gap: 0.85rem;
   border: 1px solid transparent;
   text-decoration: none;
 }
 
 .navLink:hover {
-  background: #F7F6F2;
-  color: #11181C;
+  background: rgba(255, 255, 255, 0.04);
+  color: #ffffff;
 }
 
 .navLinkActive {
-  background: #DCFCE7;
-  color: #14532D;
-  border: 1px solid #BBF7D0;
+  background: rgba(15, 23, 42, 0.85);
+  color: #00E5FF;
+  border: 1.5px solid #00E5FF;
+  box-shadow: 0 0 18px rgba(0, 229, 255, 0.25);
   font-weight: 600;
 }
 
@@ -79,7 +89,7 @@
 }
 
 .header {
-  height: 66px;
+  height: 70px;
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -88,20 +98,20 @@
   position: sticky;
   top: 0;
   z-index: 10;
-  margin-bottom: 0.75rem;
+  margin-bottom: 1rem;
 }
 
 .headerRightControls {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: 1.25rem;
 }
 
 .headerControlItem {
   display: flex;
   align-items: center;
   gap: 0.45rem;
-  color: #525866;
+  color: #94a3b8;
   font-size: 0.875rem;
   font-weight: 500;
   cursor: pointer;
@@ -109,54 +119,56 @@
 }
 
 .headerControlItem:hover {
-  color: #14532D;
+  color: #00E5FF;
 }
 
 .userProfilePill {
   display: flex;
   align-items: center;
-  gap: 0.7rem;
-  color: #11181C;
+  gap: 0.75rem;
+  color: #ffffff;
   font-size: 0.875rem;
   font-weight: 500;
-  background: #FFFFFF;
-  border: 1px solid #E4E2DC;
-  padding: 0.35rem 0.45rem 0.35rem 1.1rem;
+  background: rgba(10, 16, 28, 0.8);
+  backdrop-filter: blur(12px);
+  border: 1.5px solid rgba(0, 229, 255, 0.4);
+  padding: 0.4rem 0.5rem 0.4rem 1.25rem;
   border-radius: 9999px;
-  box-shadow: 0 2px 8px rgba(17, 24, 28, 0.04);
+  box-shadow: 0 0 15px rgba(0, 229, 255, 0.15);
 }
 
 .avatarCircle {
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
-  background: #DCFCE7;
-  border: 1.5px solid #14532D;
+  background: rgba(0, 229, 255, 0.2);
+  border: 1.5px solid #00E5FF;
   display: flex;
   align-items: center;
   justify-content: center;
   font-weight: 700;
-  font-size: 0.78rem;
-  color: #14532D;
+  font-size: 0.8rem;
+  color: #00E5FF;
+  box-shadow: 0 0 10px rgba(0, 229, 255, 0.3);
 }
 
 .logoutPillBtn {
-  padding: 0.5rem 1.15rem;
+  padding: 0.5rem 1.25rem;
   border-radius: 9999px;
-  border: 1px solid #E4E2DC;
-  background: #FFFFFF;
-  color: #11181C;
-  font-size: 0.86rem;
+  border: 1px solid rgba(0, 229, 255, 0.3);
+  background: rgba(15, 23, 42, 0.6);
+  color: #ffffff;
+  font-size: 0.875rem;
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all 0.2s ease;
   font-family: inherit;
 }
 
 .logoutPillBtn:hover {
-  background: #FEE2E2;
-  border-color: #FECACA;
-  color: #B91C1C;
+  background: rgba(248, 113, 113, 0.15);
+  border-color: #f87171;
+  color: #f87171;
 }
 
 .content {

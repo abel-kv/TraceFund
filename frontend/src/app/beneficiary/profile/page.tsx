@@ -1,4 +1,3 @@
-/* Beneficiary Profile / Account (route: /beneficiary/profile) — shows the logged-in beneficiary's identity and wallet summary. Calls GET /wallet/{user_id}. */
 "use client";
 
 import { useState, useEffect } from "react";
@@ -9,7 +8,6 @@ import { API_URL } from "@/lib/api";
 interface CategoryBalance {
   fund_type: string;
   balance: number;
-  frozen?: boolean;
 }
 
 interface WalletData {
@@ -43,101 +41,102 @@ export default function BeneficiaryProfilePage() {
   const initials = user ? user.name.split(" ").map((n) => n[0]).join("").toUpperCase().slice(0, 2) : "?";
 
   return (
-    <div className="tf-page" style={{ maxWidth: "900px" }}>
-      <div className="tf-header">
-        <div className="tf-header-left">
-          <h1 className="tf-title">My Profile</h1>
-          <p className="tf-subtitle">Account identity, role verification, and category wallet summary</p>
-        </div>
-        <span className="tf-pill">Verified Beneficiary</span>
-      </div>
+    <div style={{ maxWidth: "700px", margin: "0 auto" }}>
+      <h1 style={{ fontSize: "2rem", marginBottom: "2rem", fontWeight: 600 }}>My Profile</h1>
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(290px, 1fr))", gap: "1.25rem" }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))", gap: "1.5rem", marginBottom: "2rem" }}>
         <Card>
-          <CardContent style={{ display: "flex", alignItems: "center", gap: "1.25rem", padding: "0.5rem 0" }}>
+          <CardContent style={{ padding: "2rem", display: "flex", alignItems: "center", gap: "1.5rem" }}>
             <div style={{
-              width: "64px", height: "64px", borderRadius: "16px",
-              background: "#DCFCE7", border: "1.5px solid #BBF7D0",
+              width: "64px", height: "64px", borderRadius: "50%",
+              background: "rgba(6, 182, 212, 0.15)", border: "2px solid rgba(6, 182, 212, 0.4)",
               display: "flex", alignItems: "center", justifyContent: "center",
-              fontSize: "1.3rem", fontWeight: 700, color: "#14532D", flexShrink: 0,
+              fontSize: "1.25rem", fontWeight: 700, color: "var(--accent-primary)",
+              flexShrink: 0,
             }}>
               {initials}
             </div>
             <div>
-              <h2 style={{ fontSize: "1.2rem", fontWeight: 600, marginBottom: "0.2rem" }}>{user?.name}</h2>
-              <p style={{ color: "var(--text-secondary)", fontSize: "0.88rem", marginBottom: "0.5rem" }}>{user?.email}</p>
-              <span className="tf-pill tf-pill-cyan" style={{ textTransform: "capitalize" }}>{user?.role}</span>
+              <h2 style={{ fontSize: "1.25rem", fontWeight: 600, marginBottom: "0.25rem" }}>{user?.name}</h2>
+              <p style={{ color: "var(--text-secondary)", fontSize: "0.9rem" }}>{user?.email}</p>
+              <span style={{
+                display: "inline-block", marginTop: "0.5rem",
+                padding: "0.2rem 0.75rem", borderRadius: "999px",
+                fontSize: "0.75rem", fontWeight: 600, textTransform: "capitalize",
+                background: "rgba(6, 182, 212, 0.15)", color: "var(--accent-primary)",
+              }}>
+                {user?.role}
+              </span>
             </div>
           </CardContent>
         </Card>
 
-        <Card style={{ border: "1px solid #BBF7D0" }}>
-          <CardContent style={{ padding: "0.5rem 0" }}>
-            <span className="tf-kpi-label">Total Wallet Balance</span>
-            <h2 style={{ fontSize: "2.1rem", fontWeight: 700, margin: "0.35rem 0" }}>
+        <Card style={{ background: "rgba(15, 23, 42, 0.8)", border: "2px solid rgba(6, 182, 212, 0.6)" }}>
+          <CardContent style={{ padding: "2rem" }}>
+            <p style={{ fontSize: "0.85rem", color: "var(--text-secondary)", marginBottom: "0.5rem" }}>Total Wallet Balance</p>
+            <h2 style={{ fontSize: "2.5rem", fontWeight: 700 }}>
               ₹{totalBalance.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </h2>
-            <p style={{ fontSize: "0.82rem", color: "var(--text-secondary)" }}>
+            <p style={{ fontSize: "0.8rem", color: "var(--text-secondary)", marginTop: "0.25rem" }}>
               Across {wallet?.balances?.length ?? 0} fund {wallet?.balances?.length === 1 ? "category" : "categories"}
             </p>
           </CardContent>
         </Card>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(290px, 1fr))", gap: "1.25rem" }}>
-        <Card>
-          <CardHeader><CardTitle>Category Balances</CardTitle></CardHeader>
-          <CardContent>
-            {wallet && wallet.balances.length > 0 ? (
-              <div style={{ display: "flex", flexDirection: "column", gap: "0.85rem" }}>
-                {wallet.balances.map((b, i) => (
-                  <div key={b.fund_type + i} style={{
-                    display: "flex", justifyContent: "space-between", alignItems: "center",
-                    paddingBottom: i < wallet.balances.length - 1 ? "0.85rem" : 0,
-                    borderBottom: i < wallet.balances.length - 1 ? "1px solid #E4E2DC" : "none",
-                  }}>
-                    <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-                      <span style={{ fontWeight: 500 }}>{b.fund_type}</span>
-                      {b.frozen && <span className="tf-pill tf-pill-red">Frozen</span>}
-                    </div>
-                    <span style={{ fontWeight: 600, color: "#15803D" }}>
-                      ₹{b.balance.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <p style={{ textAlign: "center", color: "var(--text-secondary)", padding: "1.5rem 0" }}>
-                No fund categories allocated yet.
-              </p>
-            )}
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader><CardTitle>Account Details</CardTitle></CardHeader>
-          <CardContent>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1.25rem" }}>
-              <div>
-                <p className="tf-kpi-label">User ID</p>
-                <p style={{ fontWeight: 600, marginTop: "0.25rem" }}>#{user?.id}</p>
-              </div>
-              <div>
-                <p className="tf-kpi-label">Role</p>
-                <p style={{ fontWeight: 600, marginTop: "0.25rem", textTransform: "capitalize" }}>{user?.role}</p>
-              </div>
-              <div>
-                <p className="tf-kpi-label">Full Name</p>
-                <p style={{ fontWeight: 500, marginTop: "0.25rem" }}>{user?.name}</p>
-              </div>
-              <div>
-                <p className="tf-kpi-label">Email</p>
-                <p style={{ fontWeight: 500, marginTop: "0.25rem", wordBreak: "break-all" }}>{user?.email}</p>
-              </div>
+      <Card>
+        <CardHeader>
+          <CardTitle>Category Balances</CardTitle>
+        </CardHeader>
+        <CardContent style={{ padding: 0 }}>
+          {wallet && wallet.balances.length > 0 ? (
+            <div style={{ padding: "1rem 1.5rem" }}>
+              {wallet.balances.map((b, i) => (
+                <div key={b.fund_type + i} style={{
+                  display: "flex", justifyContent: "space-between", alignItems: "center",
+                  padding: "1rem 0",
+                  borderBottom: i < wallet.balances.length - 1 ? "1px solid rgba(255,255,255,0.06)" : "none",
+                }}>
+                  <span style={{ fontWeight: 500 }}>{b.fund_type}</span>
+                  <span style={{ fontWeight: 600, color: "var(--accent-primary)" }}>
+                    ₹{b.balance.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  </span>
+                </div>
+              ))}
             </div>
-          </CardContent>
-        </Card>
-      </div>
+          ) : (
+            <p style={{ padding: "2rem", textAlign: "center", color: "var(--text-secondary)" }}>
+              No fund categories allocated yet.
+            </p>
+          )}
+        </CardContent>
+      </Card>
+
+      <Card style={{ marginTop: "1.5rem" }}>
+        <CardHeader>
+          <CardTitle>Account Details</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: "1.5rem" }}>
+            <div>
+              <p style={{ fontSize: "0.8rem", color: "var(--text-secondary)", marginBottom: "0.25rem" }}>User ID</p>
+              <p style={{ fontFamily: "var(--font-mono)", fontWeight: 500 }}>#{user?.id}</p>
+            </div>
+            <div>
+              <p style={{ fontSize: "0.8rem", color: "var(--text-secondary)", marginBottom: "0.25rem" }}>Full Name</p>
+              <p style={{ fontWeight: 500 }}>{user?.name}</p>
+            </div>
+            <div>
+              <p style={{ fontSize: "0.8rem", color: "var(--text-secondary)", marginBottom: "0.25rem" }}>Email</p>
+              <p style={{ fontWeight: 500 }}>{user?.email}</p>
+            </div>
+            <div>
+              <p style={{ fontSize: "0.8rem", color: "var(--text-secondary)", marginBottom: "0.25rem" }}>Role</p>
+              <p style={{ fontWeight: 500, textTransform: "capitalize" }}>{user?.role}</p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }

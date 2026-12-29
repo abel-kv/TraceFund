@@ -1,12 +1,3 @@
-/*
- * TraceFund — Login Page (route: /login)
- * Split-screen login: hero column with 3D graphic, glass card with a "Login
- * As" portal dropdown (Beneficiary / Government / Vendor / Auditor), email +
- * password form, and alternative-portal quick-switch pills.
- * API calls: POST /login. On success stores { id, name, role } in
- * localStorage under "user" and redirects by role to /admin, /vendor,
- * /auditor or /beneficiary.
- */
 "use client";
 
 import { useState, FormEvent } from "react";
@@ -24,7 +15,6 @@ interface PortalOption {
   icon: string;
 }
 
-// Portal options for the role selector dropdown and quick-switch pills
 const PORTALS: PortalOption[] = [
   { id: "beneficiary", label: "Beneficiary Portal", buttonText: "Login as Beneficiary", icon: "👤" },
   { id: "government", label: "Government Admin Portal", buttonText: "Login as Government", icon: "🏛️" },
@@ -32,32 +22,24 @@ const PORTALS: PortalOption[] = [
   { id: "auditor", label: "Auditor Portal", buttonText: "Login as Auditor", icon: "🛡️" },
 ];
 
-// Login page component — portal selection, credential form, auth flow
 export default function LoginPage() {
   const router = useRouter();
-  // Currently selected login portal (role)
   const [selectedPortal, setSelectedPortal] = useState<PortalRole>("beneficiary");
-  // Controls the portal dropdown open/closed state
   const [dropdownOpen, setDropdownOpen] = useState(false);
-  // Login form fields
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  // Auth error banner text, submit loading state, forgot-password notice
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [showForgotNotice, setShowForgotNotice] = useState(false);
 
-  // Resolves the selected portal, falling back to the first entry
   const currentPortal = PORTALS.find((p) => p.id === selectedPortal) || PORTALS[0];
 
-  // Form submit handler — authenticates the user and persists the session
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setError("");
     setLoading(true);
 
     try {
-      // API call: POST /login with trimmed email and password
       const res = await fetch(`${API_URL}/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -66,7 +48,6 @@ export default function LoginPage() {
 
       const data = await res.json();
       if (res.ok) {
-        // Persist logged-in user to localStorage (no server-side session yet)
         localStorage.setItem(
           "user",
           JSON.stringify({ id: data.id, name: data.name, role: data.role })
@@ -93,9 +74,6 @@ export default function LoginPage() {
       <div className="login-grid">
         {/* Left Hero Column */}
         <div className="hero-section">
-          <Link href="/" style={{ fontSize: "0.85rem", fontWeight: 600, color: "#14532D", marginBottom: "1rem", textDecoration: "none" }}>
-            ← Back to Home
-          </Link>
           <h1 className="hero-title">TraceFund</h1>
           <p className="hero-subtitle">
             Blockchain-Based Transparent Fund Disbursement<br />
@@ -114,17 +92,21 @@ export default function LoginPage() {
             >
               <defs>
                 <linearGradient id="cubeGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#DCFCE7" stopOpacity="0.95" />
-                  <stop offset="100%" stopColor="#BBF7D0" stopOpacity="0.7" />
+                  <stop offset="0%" stopColor="#00E5FF" stopOpacity="0.4" />
+                  <stop offset="100%" stopColor="#0284C7" stopOpacity="0.1" />
                 </linearGradient>
                 <linearGradient id="coreGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#14532D" stopOpacity="0.95" />
-                  <stop offset="100%" stopColor="#166534" stopOpacity="0.85" />
+                  <stop offset="0%" stopColor="#00E5FF" stopOpacity="0.9" />
+                  <stop offset="100%" stopColor="#38BDF8" stopOpacity="0.5" />
                 </linearGradient>
+                <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+                  <feGaussianBlur stdDeviation="4" result="blur" />
+                  <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                </filter>
               </defs>
 
               {/* Connecting Wireframe Nodes */}
-              <g stroke="#14532D" strokeWidth="1.2" strokeOpacity="0.35">
+              <g stroke="#00E5FF" strokeWidth="1.2" strokeOpacity="0.6">
                 <line x1="130" y1="50" x2="70" y2="85" />
                 <line x1="130" y1="50" x2="190" y2="85" />
                 <line x1="70" y1="85" x2="70" y2="155" />
@@ -143,60 +125,60 @@ export default function LoginPage() {
 
               {/* Top Cube */}
               <g transform="translate(130, 45)">
-                <path d="M0 -20 L18 -10 L0 0 L-18 -10 Z" fill="url(#cubeGradient)" stroke="#14532D" strokeWidth="1.4" />
-                <path d="M-18 -10 L0 0 L0 20 L-18 10 Z" fill="#FFFFFF" stroke="#14532D" strokeWidth="1.2" />
-                <path d="M0 0 L18 -10 L18 10 L0 20 Z" fill="#F7F6F2" stroke="#14532D" strokeWidth="1.2" />
+                <path d="M0 -20 L18 -10 L0 0 L-18 -10 Z" fill="url(#cubeGradient)" stroke="#00E5FF" strokeWidth="1.5" />
+                <path d="M-18 -10 L0 0 L0 20 L-18 10 Z" fill="rgba(0,229,255,0.08)" stroke="#00E5FF" strokeWidth="1.2" />
+                <path d="M0 0 L18 -10 L18 10 L0 20 Z" fill="rgba(2,132,199,0.15)" stroke="#00E5FF" strokeWidth="1.2" />
               </g>
 
               {/* Top Left Cube */}
               <g transform="translate(70, 80)">
-                <path d="M0 -20 L18 -10 L0 0 L-18 -10 Z" fill="url(#cubeGradient)" stroke="#14532D" strokeWidth="1.4" />
-                <path d="M-18 -10 L0 0 L0 20 L-18 10 Z" fill="#FFFFFF" stroke="#14532D" strokeWidth="1.2" />
-                <path d="M0 0 L18 -10 L18 10 L0 20 Z" fill="#F7F6F2" stroke="#14532D" strokeWidth="1.2" />
+                <path d="M0 -20 L18 -10 L0 0 L-18 -10 Z" fill="url(#cubeGradient)" stroke="#00E5FF" strokeWidth="1.5" />
+                <path d="M-18 -10 L0 0 L0 20 L-18 10 Z" fill="rgba(0,229,255,0.08)" stroke="#00E5FF" strokeWidth="1.2" />
+                <path d="M0 0 L18 -10 L18 10 L0 20 Z" fill="rgba(2,132,199,0.15)" stroke="#00E5FF" strokeWidth="1.2" />
               </g>
 
               {/* Top Right Cube */}
               <g transform="translate(190, 80)">
-                <path d="M0 -20 L18 -10 L0 0 L-18 -10 Z" fill="url(#cubeGradient)" stroke="#14532D" strokeWidth="1.4" />
-                <path d="M-18 -10 L0 0 L0 20 L-18 10 Z" fill="#FFFFFF" stroke="#14532D" strokeWidth="1.2" />
-                <path d="M0 0 L18 -10 L18 10 L0 20 Z" fill="#F7F6F2" stroke="#14532D" strokeWidth="1.2" />
+                <path d="M0 -20 L18 -10 L0 0 L-18 -10 Z" fill="url(#cubeGradient)" stroke="#00E5FF" strokeWidth="1.5" />
+                <path d="M-18 -10 L0 0 L0 20 L-18 10 Z" fill="rgba(0,229,255,0.08)" stroke="#00E5FF" strokeWidth="1.2" />
+                <path d="M0 0 L18 -10 L18 10 L0 20 Z" fill="rgba(2,132,199,0.15)" stroke="#00E5FF" strokeWidth="1.2" />
               </g>
 
-              {/* Center Core Cube */}
-              <g transform="translate(130, 120)">
-                <path d="M0 -24 L22 -12 L0 0 L-22 -12 Z" fill="url(#coreGradient)" stroke="#14532D" strokeWidth="1.6" />
-                <path d="M-22 -12 L0 0 L0 24 L-22 12 Z" fill="#15803D" stroke="#14532D" strokeWidth="1.4" />
-                <path d="M0 0 L22 -12 L22 12 L0 24 Z" fill="#DCFCE7" stroke="#14532D" strokeWidth="1.4" />
+              {/* Center Core Glowing Cube */}
+              <g transform="translate(130, 120)" filter="url(#glow)">
+                <path d="M0 -24 L22 -12 L0 0 L-22 -12 Z" fill="url(#coreGradient)" stroke="#FFFFFF" strokeWidth="1.8" />
+                <path d="M-22 -12 L0 0 L0 24 L-22 12 Z" fill="rgba(0,229,255,0.3)" stroke="#00E5FF" strokeWidth="1.5" />
+                <path d="M0 0 L22 -12 L22 12 L0 24 Z" fill="rgba(56,189,248,0.4)" stroke="#00E5FF" strokeWidth="1.5" />
               </g>
 
               {/* Bottom Left Cube */}
               <g transform="translate(70, 160)">
-                <path d="M0 -20 L18 -10 L0 0 L-18 -10 Z" fill="url(#cubeGradient)" stroke="#14532D" strokeWidth="1.4" />
-                <path d="M-18 -10 L0 0 L0 20 L-18 10 Z" fill="#FFFFFF" stroke="#14532D" strokeWidth="1.2" />
-                <path d="M0 0 L18 -10 L18 10 L0 20 Z" fill="#F7F6F2" stroke="#14532D" strokeWidth="1.2" />
+                <path d="M0 -20 L18 -10 L0 0 L-18 -10 Z" fill="url(#cubeGradient)" stroke="#00E5FF" strokeWidth="1.5" />
+                <path d="M-18 -10 L0 0 L0 20 L-18 10 Z" fill="rgba(0,229,255,0.08)" stroke="#00E5FF" strokeWidth="1.2" />
+                <path d="M0 0 L18 -10 L18 10 L0 20 Z" fill="rgba(2,132,199,0.15)" stroke="#00E5FF" strokeWidth="1.2" />
               </g>
 
               {/* Bottom Right Cube */}
               <g transform="translate(190, 160)">
-                <path d="M0 -20 L18 -10 L0 0 L-18 -10 Z" fill="url(#cubeGradient)" stroke="#14532D" strokeWidth="1.4" />
-                <path d="M-18 -10 L0 0 L0 20 L-18 10 Z" fill="#FFFFFF" stroke="#14532D" strokeWidth="1.2" />
-                <path d="M0 0 L18 -10 L18 10 L0 20 Z" fill="#F7F6F2" stroke="#14532D" strokeWidth="1.2" />
+                <path d="M0 -20 L18 -10 L0 0 L-18 -10 Z" fill="url(#cubeGradient)" stroke="#00E5FF" strokeWidth="1.5" />
+                <path d="M-18 -10 L0 0 L0 20 L-18 10 Z" fill="rgba(0,229,255,0.08)" stroke="#00E5FF" strokeWidth="1.2" />
+                <path d="M0 0 L18 -10 L18 10 L0 20 Z" fill="rgba(2,132,199,0.15)" stroke="#00E5FF" strokeWidth="1.2" />
               </g>
 
               {/* Bottom Cube */}
               <g transform="translate(130, 195)">
-                <path d="M0 -20 L18 -10 L0 0 L-18 -10 Z" fill="url(#cubeGradient)" stroke="#14532D" strokeWidth="1.4" />
-                <path d="M-18 -10 L0 0 L0 20 L-18 10 Z" fill="#FFFFFF" stroke="#14532D" strokeWidth="1.2" />
-                <path d="M0 0 L18 -10 L18 10 L0 20 Z" fill="#F7F6F2" stroke="#14532D" strokeWidth="1.2" />
+                <path d="M0 -20 L18 -10 L0 0 L-18 -10 Z" fill="url(#cubeGradient)" stroke="#00E5FF" strokeWidth="1.5" />
+                <path d="M-18 -10 L0 0 L0 20 L-18 10 Z" fill="rgba(0,229,255,0.08)" stroke="#00E5FF" strokeWidth="1.2" />
+                <path d="M0 0 L18 -10 L18 10 L0 20 Z" fill="rgba(2,132,199,0.15)" stroke="#00E5FF" strokeWidth="1.2" />
               </g>
 
-              {/* Node Highlights */}
-              <circle cx="130" cy="25" r="3.5" fill="#B45309" />
-              <circle cx="52" cy="70" r="3.5" fill="#14532D" />
-              <circle cx="208" cy="70" r="3.5" fill="#14532D" />
-              <circle cx="52" cy="170" r="3.5" fill="#14532D" />
-              <circle cx="208" cy="170" r="3.5" fill="#14532D" />
-              <circle cx="130" cy="215" r="3.5" fill="#B45309" />
+              {/* Glowing Node Highlights */}
+              <circle cx="130" cy="25" r="3.5" fill="#00E5FF" filter="url(#glow)" />
+              <circle cx="52" cy="70" r="3.5" fill="#00E5FF" filter="url(#glow)" />
+              <circle cx="208" cy="70" r="3.5" fill="#00E5FF" filter="url(#glow)" />
+              <circle cx="52" cy="170" r="3.5" fill="#00E5FF" filter="url(#glow)" />
+              <circle cx="208" cy="170" r="3.5" fill="#00E5FF" filter="url(#glow)" />
+              <circle cx="130" cy="215" r="3.5" fill="#00E5FF" filter="url(#glow)" />
             </svg>
           </div>
 
@@ -205,21 +187,21 @@ export default function LoginPage() {
           </Link>
         </div>
 
-        {/* Right Card Column */}
+        {/* Right Glass Card Column */}
         <div className="portal-card">
           <div className="portal-card-header">
             <div className="portal-icon-badge">
               {/* Custom Network Nodes Icon */}
               <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <circle cx="12" cy="12" r="3" fill="#14532D" />
-                <circle cx="6" cy="6" r="2" fill="#B45309" />
-                <circle cx="18" cy="6" r="2" fill="#14532D" />
-                <circle cx="6" cy="18" r="2" fill="#14532D" />
-                <circle cx="18" cy="18" r="2" fill="#B45309" />
-                <line x1="8" y1="8" x2="10" y2="10" stroke="#14532D" strokeWidth="1.5" />
-                <line x1="16" y1="8" x2="14" y2="10" stroke="#14532D" strokeWidth="1.5" />
-                <line x1="8" y1="16" x2="10" y2="14" stroke="#14532D" strokeWidth="1.5" />
-                <line x1="16" y1="16" x2="14" y2="14" stroke="#14532D" strokeWidth="1.5" />
+                <circle cx="12" cy="12" r="3" fill="#00E5FF" />
+                <circle cx="6" cy="6" r="2" fill="#00E5FF" />
+                <circle cx="18" cy="6" r="2" fill="#00E5FF" />
+                <circle cx="6" cy="18" r="2" fill="#00E5FF" />
+                <circle cx="18" cy="18" r="2" fill="#00E5FF" />
+                <line x1="8" y1="8" x2="10" y2="10" stroke="#00E5FF" strokeWidth="1.5" />
+                <line x1="16" y1="8" x2="14" y2="10" stroke="#00E5FF" strokeWidth="1.5" />
+                <line x1="8" y1="16" x2="10" y2="14" stroke="#00E5FF" strokeWidth="1.5" />
+                <line x1="16" y1="16" x2="14" y2="14" stroke="#00E5FF" strokeWidth="1.5" />
               </svg>
             </div>
             <h2 className="portal-title">Access your Portal</h2>
@@ -230,9 +212,9 @@ export default function LoginPage() {
             <svg className="svg-bracket" viewBox="0 0 28 155" fill="none" xmlns="http://www.w3.org/2000/svg">
               <defs>
                 <linearGradient id="bracketGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                  <stop offset="0%" stopColor="#14532D" stopOpacity="0.85" />
-                  <stop offset="50%" stopColor="#15803D" stopOpacity="0.65" />
-                  <stop offset="100%" stopColor="#B45309" stopOpacity="0.65" />
+                  <stop offset="0%" stopColor="#00E5FF" stopOpacity="0.8" />
+                  <stop offset="50%" stopColor="#0284C7" stopOpacity="0.6" />
+                  <stop offset="100%" stopColor="#f43f5e" stopOpacity="0.4" />
                 </linearGradient>
               </defs>
               <path

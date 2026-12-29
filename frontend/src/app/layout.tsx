@@ -1,8 +1,3 @@
-/*
- * TraceFund — Root Layout (app/layout.tsx)
- * App-wide shell for every route: sets the page metadata (title, description,
- * favicon) and loads the Outfit font via next/font/google. No API calls.
- */
 import type { Metadata } from "next";
 import { Outfit } from "next/font/google";
 import "./globals.css";
@@ -19,7 +14,6 @@ export const metadata: Metadata = {
   icons: [{ url: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏛️</text></svg>" }],
 };
 
-// Root layout — renders the <html>/<body> document shell around each page
 export default function RootLayout({
   children,
 }: Readonly<{

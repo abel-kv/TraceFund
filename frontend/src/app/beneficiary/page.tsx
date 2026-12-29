@@ -1,4 +1,3 @@
-/* Beneficiary Digital Wallet (route: /beneficiary) — home page of the beneficiary portal. Shows the logged-in beneficiary's total available balance and one card per allocated fund category, each with a "Pay Vendor" shortcut. Calls GET /wallet/{user_id} (user id is read from localStorage). No transactions are made here; spending happens on /beneficiary/pay. */
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -68,7 +67,6 @@ const CATEGORY_ICONS: Record<string, React.ReactNode> = {
   ),
 };
 
-// Fallback icon for fund categories not listed in CATEGORY_ICONS
 const DEFAULT_ICON = (
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
     <rect x="2" y="7" width="20" height="14" rx="2" ry="2" />
@@ -76,16 +74,11 @@ const DEFAULT_ICON = (
   </svg>
 );
 
-// Main wallet page component — loads and displays the beneficiary's balances
 export default function BeneficiaryWallet() {
-  // Wallet data from the backend (null until the fetch resolves)
   const [wallet, setWallet] = useState<WalletData | null>(null);
-  // True while the initial wallet fetch is in flight
   const [loading, setLoading] = useState(true);
-  // Error message shown when the user is not logged in or the fetch fails
   const [error, setError] = useState("");
 
-  // On mount: read the logged-in user from localStorage, then load their wallet
   useEffect(() => {
     const raw = localStorage.getItem("user");
     if (!raw) {
@@ -95,7 +88,6 @@ export default function BeneficiaryWallet() {
     }
     const user = JSON.parse(raw);
 
-    // Fetch wallet balances for the logged-in user
     fetch(`${API_URL}/wallet/${user.id}`)
       .then((r) => {
         if (!r.ok) throw new Error("Failed to load wallet data from server");
@@ -110,9 +102,7 @@ export default function BeneficiaryWallet() {
       .finally(() => setLoading(false));
   }, []);
 
-  // Total wallet balance = sum of all category balances (0 until the wallet loads)
   const totalBalance = wallet?.balances?.reduce((sum, b) => sum + b.balance, 0) ?? 0;
-  // Category list to render (empty array until the wallet loads)
   const balancesList = wallet?.balances ?? [];
 
   if (loading) {

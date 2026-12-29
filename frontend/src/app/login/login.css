@@ -1,4 +1,4 @@
-/* TraceFund Login Page Layout Styles — Warm Alabaster & Forest Green */
+/* TraceFund Login Page Layout Styles */
 
 .login-container {
   min-height: 100vh;
@@ -7,7 +7,11 @@
   align-items: center;
   justify-content: center;
   padding: 2rem 1.5rem;
-  background-color: #F7F6F2;
+  background-color: #050811;
+  background-image: 
+    radial-gradient(circle at 20% 40%, rgba(0, 229, 255, 0.08), transparent 35%),
+    radial-gradient(circle at 80% 60%, rgba(2, 132, 199, 0.08), transparent 35%);
+  background-attachment: fixed;
   font-family: var(--font-family, 'Outfit', sans-serif);
 }
 
@@ -28,6 +32,7 @@
   }
 }
 
+/* Left Hero Section */
 .hero-section {
   display: flex;
   flex-direction: column;
@@ -39,13 +44,16 @@
 .hero-title {
   font-size: 3rem;
   font-weight: 700;
-  color: #14532D;
+  background: linear-gradient(135deg, #00E5FF 0%, #0284C7 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
   letter-spacing: -0.02em;
+  filter: drop-shadow(0 0 20px rgba(0, 229, 255, 0.35));
   margin-bottom: 0.75rem;
 }
 
 .hero-subtitle {
-  color: #525866;
+  color: #94a3b8;
   font-size: 0.95rem;
   line-height: 1.5;
   max-width: 380px;
@@ -53,6 +61,7 @@
   font-weight: 400;
 }
 
+/* 3D Isometric Cube Graphic Container */
 .isometric-graphic-container {
   width: 100%;
   max-width: 320px;
@@ -66,30 +75,40 @@
 
 .floating-graphic {
   animation: float 6s ease-in-out infinite;
+  filter: drop-shadow(0 0 25px rgba(0, 229, 255, 0.25));
 }
 
 .hero-create-account-link {
-  color: #14532D;
+  color: #94a3b8;
   font-size: 0.95rem;
-  font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 4px;
-  transition: color 0.2s ease;
+  transition: color 0.2s ease, text-shadow 0.2s ease;
   cursor: pointer;
 }
 
 .hero-create-account-link:hover {
-  color: #166534;
+  color: #00E5FF;
+  text-shadow: 0 0 10px rgba(0, 229, 255, 0.5);
 }
 
+/* Right Glassmorphic Login Card */
 .portal-card {
-  background: #FFFFFF;
-  border: 1px solid #E4E2DC;
-  border-radius: 24px;
+  background: rgba(10, 16, 28, 0.75);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(0, 229, 255, 0.15);
+  border-radius: 28px;
   padding: 2.25rem 2rem;
-  box-shadow: 0 12px 32px rgba(17, 24, 28, 0.06);
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.1);
   position: relative;
   overflow: hidden;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.portal-card:hover {
+  border-color: rgba(0, 229, 255, 0.25);
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 0 30px rgba(0, 229, 255, 0.1);
 }
 
 .portal-card-header {
@@ -100,25 +119,27 @@
 }
 
 .portal-icon-badge {
-  width: 56px;
-  height: 56px;
+  width: 58px;
+  height: 58px;
   border-radius: 50%;
-  background: #DCFCE7;
-  border: 1px solid #BBF7D0;
+  background: radial-gradient(circle, rgba(0, 229, 255, 0.2) 0%, rgba(12, 36, 50, 0.9) 100%);
+  border: 1px solid rgba(0, 229, 255, 0.35);
+  box-shadow: 0 0 20px rgba(0, 229, 255, 0.3);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #14532D;
+  color: #00E5FF;
   margin-bottom: 1rem;
 }
 
 .portal-title {
   font-size: 1.55rem;
-  font-weight: 700;
-  color: #11181C;
+  font-weight: 600;
+  color: #ffffff;
   letter-spacing: -0.01em;
 }
 
+/* Form Wrapper & Bracket Connector */
 .form-container {
   position: relative;
   display: flex;
@@ -133,9 +154,9 @@
   height: 155px;
   width: 28px;
   pointer-events: none;
-  opacity: 0.35;
 }
 
+/* Role / Portal Selector Row */
 .portal-selector-row {
   display: flex;
   align-items: center;
@@ -145,7 +166,7 @@
 }
 
 .portal-selector-label {
-  color: #11181C;
+  color: #cbd5e1;
   font-size: 0.9rem;
   font-weight: 500;
   white-space: nowrap;
@@ -159,22 +180,24 @@
 .portal-select-btn {
   width: 100%;
   padding: 0.65rem 1rem;
-  background: #F7F6F2;
-  border: 1px solid #E4E2DC;
-  border-radius: 12px;
-  color: #11181C;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(0, 229, 255, 0.4);
+  border-radius: 9999px;
+  color: #ffffff;
   font-size: 0.875rem;
-  font-weight: 600;
+  font-weight: 500;
   display: flex;
   align-items: center;
   justify-content: space-between;
   cursor: pointer;
+  box-shadow: 0 0 12px rgba(0, 229, 255, 0.15);
   transition: all 0.2s ease;
   font-family: inherit;
 }
 
 .portal-select-btn:hover {
-  border-color: #14532D;
+  border-color: rgba(0, 229, 255, 0.7);
+  box-shadow: 0 0 18px rgba(0, 229, 255, 0.3);
 }
 
 .portal-dropdown-menu {
@@ -182,17 +205,17 @@
   top: calc(100% + 6px);
   left: 0;
   right: 0;
-  background: #FFFFFF;
-  border: 1px solid #E4E2DC;
-  border-radius: 14px;
+  background: #0b1322;
+  border: 1px solid rgba(0, 229, 255, 0.35);
+  border-radius: 16px;
   overflow: hidden;
   z-index: 50;
-  box-shadow: 0 12px 28px rgba(17, 24, 28, 0.12);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.85), 0 0 15px rgba(0, 229, 255, 0.2);
 }
 
 .portal-dropdown-item {
-  padding: 0.72rem 1rem;
-  color: #525866;
+  padding: 0.75rem 1rem;
+  color: #94a3b8;
   font-size: 0.875rem;
   font-weight: 500;
   display: flex;
@@ -204,11 +227,11 @@
 
 .portal-dropdown-item:hover,
 .portal-dropdown-item.active {
-  background: #DCFCE7;
-  color: #14532D;
-  font-weight: 600;
+  background: rgba(0, 229, 255, 0.12);
+  color: #00E5FF;
 }
 
+/* Input Fields */
 .input-group {
   display: flex;
   flex-direction: column;
@@ -218,18 +241,19 @@
 }
 
 .input-label {
-  color: #11181C;
+  color: #00E5FF;
   font-size: 0.825rem;
-  font-weight: 600;
+  font-weight: 500;
+  letter-spacing: 0.02em;
 }
 
 .input-field {
   width: 100%;
-  padding: 0.82rem 1rem;
-  border-radius: 10px;
-  background: #FFFFFF;
-  border: 1px solid #E4E2DC;
-  color: #11181C;
+  padding: 0.85rem 1.1rem;
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid rgba(0, 229, 255, 0.3);
+  color: #ffffff;
   font-size: 0.95rem;
   outline: none;
   font-family: inherit;
@@ -237,27 +261,28 @@
 }
 
 .input-field:focus {
-  border-color: #14532D;
-  box-shadow: 0 0 0 3px rgba(20, 83, 45, 0.12);
+  border-color: #00E5FF;
+  box-shadow: 0 0 15px rgba(0, 229, 255, 0.25);
 }
 
 .input-field::placeholder {
-  color: #94A3B8;
+  color: #475569;
 }
 
+/* Action Button */
 .submit-btn {
   margin-top: 0.35rem;
   width: 100%;
-  padding: 0.88rem;
-  border-radius: 12px;
+  padding: 0.9rem;
+  border-radius: 9999px;
   border: none;
-  background: #14532D;
-  color: #FFFFFF;
+  background: linear-gradient(90deg, #00E5FF 0%, #0284C7 100%);
+  color: #030712;
   font-size: 0.975rem;
   font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 4px 14px rgba(20, 83, 45, 0.22);
-  transition: transform 0.2s ease, background 0.2s ease;
+  box-shadow: 0 0 20px rgba(0, 229, 255, 0.4);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -266,8 +291,13 @@
 }
 
 .submit-btn:hover:not(:disabled) {
-  transform: translateY(-1px);
-  background: #166534;
+  transform: translateY(-2px);
+  box-shadow: 0 0 30px rgba(0, 229, 255, 0.6);
+  filter: brightness(1.08);
+}
+
+.submit-btn:active:not(:disabled) {
+  transform: translateY(0);
 }
 
 .submit-btn:disabled {
@@ -275,33 +305,36 @@
   cursor: not-allowed;
 }
 
+/* Error message */
 .error-banner {
-  background: #FEE2E2;
-  border: 1px solid #FECACA;
-  color: #B91C1C;
+  background: rgba(248, 113, 113, 0.1);
+  border: 1px solid rgba(248, 113, 113, 0.3);
+  color: #f87171;
   padding: 0.65rem 1rem;
   border-radius: 10px;
   font-size: 0.85rem;
   text-align: center;
 }
 
+/* Links & Secondary Panels */
 .forgot-password-link {
   text-align: center;
-  color: #525866;
+  color: #94a3b8;
   font-size: 0.85rem;
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
+  transition: color 0.15s ease;
 }
 
 .forgot-password-link:hover {
-  color: #14532D;
+  color: #00E5FF;
 }
 
 .alternative-logins-panel {
-  background: #F7F6F2;
-  border: 1px solid #E4E2DC;
-  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 18px;
   padding: 0.85rem;
   margin-top: 0.75rem;
   display: flex;
@@ -311,9 +344,9 @@
 }
 
 .alt-logins-title {
-  color: #64748B;
-  font-size: 0.76rem;
-  font-weight: 600;
+  color: #64748b;
+  font-size: 0.775rem;
+  font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
@@ -326,29 +359,42 @@
 }
 
 .alt-login-pill {
-  padding: 0.42rem 0.9rem;
-  background: #FFFFFF;
-  border: 1px solid #E4E2DC;
-  border-radius: 10px;
-  color: #11181C;
+  padding: 0.45rem 0.9rem;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  color: #cbd5e1;
   font-size: 0.8rem;
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all 0.2s ease;
   font-family: inherit;
 }
 
 .alt-login-pill:hover {
-  background: #DCFCE7;
-  border-color: #BBF7D0;
-  color: #14532D;
+  background: rgba(0, 229, 255, 0.1);
+  border-color: rgba(0, 229, 255, 0.3);
+  color: #00E5FF;
 }
 
+/* Decorative Sparkle Accent */
 .sparkle-accent {
-  display: none;
+  position: absolute;
+  bottom: 18px;
+  right: 18px;
+  color: #64748b;
+  opacity: 0.6;
+  pointer-events: none;
+  animation: pulse-glow 3s ease-in-out infinite;
 }
 
+/* Animations */
 @keyframes float {
   0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-10px); }
+  50% { transform: translateY(-12px); }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { opacity: 0.4; transform: scale(1); }
+  50% { opacity: 0.9; transform: scale(1.15); filter: drop-shadow(0 0 8px rgba(0, 229, 255, 0.8)); }
 }
