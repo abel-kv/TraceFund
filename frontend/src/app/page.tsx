@@ -1,270 +1,415 @@
+/*
+ * TraceFund — Creative Landing Page (route: /)
+ * Features a floating glass navigation bar, an editorial hero with a live
+ * programmable-token pipeline diagram, an interactive "Test the Rules Engine"
+ * simulator, and direct portal cards for all 5 system roles.
+ */
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import "./landing.css";
 
+interface SimVendor {
+  name: string;
+  category: string;
+  approved: boolean;
+}
+
+const TOKEN_CAPS: Record<string, number> = {
+  Food: 1000,
+  Medicine: 2000,
+  Education: 30000,
+};
+
+const SIM_VENDORS: SimVendor[] = [
+  { name: "Fresh Grocers", category: "Food", approved: true },
+  { name: "City Pharmacy", category: "Medicine", approved: true },
+  { name: "National Bookstore", category: "Education", approved: true },
+  { name: "Unverified Mart", category: "Food", approved: false },
+];
+
 export default function Home() {
+  const [simCategory, setSimCategory] = useState<string>("Food");
+  const [simVendor, setSimVendor] = useState<SimVendor>(SIM_VENDORS[0]);
+  const [simAmount, setSimAmount] = useState<number>(650);
+
+  const cap = TOKEN_CAPS[simCategory] ?? 1000;
+  const categoryMatch = simVendor.category === simCategory;
+  const vendorApproved = simVendor.approved;
+  const withinCap = simAmount > 0 && simAmount <= cap;
+  const isApproved = categoryMatch && vendorApproved && withinCap;
+
+  const rejectionReasons: string[] = [];
+  if (!categoryMatch) {
+    rejectionReasons.push(`${simCategory} tokens cannot be spent at a ${simVendor.category} vendor`);
+  }
+  if (!vendorApproved) {
+    rejectionReasons.push(`${simVendor.name} is not government-approved`);
+  }
+  if (!withinCap) {
+    rejectionReasons.push(`₹${simAmount.toLocaleString("en-IN")} exceeds the ₹${cap.toLocaleString("en-IN")} ${simCategory} spend cap`);
+  }
+
   return (
-    <div className="landing-container">
-      {/* Background Mesh Overlay */}
-      <div className="world-map-overlay" />
+    <div className="tf-landing">
+      <div className="tf-grid-bg" />
 
-      <div className="landing-grid">
-        {/* Left Column: Transparency In Motion & 3D Isometric Matrix */}
-        <div className="hero-section-left">
-          {/* Backdrop Watermark */}
-          <div className="backdrop-watermark">Transparency In Motion</div>
+      {/* Top Glass Navigation */}
+      <div className="tf-nav-wrap">
+        <nav className="tf-nav">
+          <Link href="/" className="tf-brand">
+            <span className="tf-brand-mark">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
+                <path d="M12 2L2 7l10 5 10-5-10-5z" />
+                <path d="M2 17l10 5 10-5" />
+                <path d="M2 12l10 5 10-5" />
+              </svg>
+            </span>
+            <span>TraceFund</span>
+          </Link>
 
-          <div className="hero-title-group">
-            <h1 className="brand-header-title">TraceFund</h1>
-            <p className="hero-system-subtitle">
-              Blockchain-Based Transparent Fund Disbursement<br />
-              and Fraud Detection System
+          <div className="tf-nav-links">
+            <a href="#simulator" className="tf-nav-link">Rules Simulator</a>
+            <a href="#portals" className="tf-nav-link">Portals</a>
+            <a href="#architecture" className="tf-nav-link">How It Works</a>
+            <Link href="/public" className="tf-nav-link">Public Ledger</Link>
+          </div>
+
+          <div className="tf-nav-actions">
+            <Link href="/login" className="tf-btn-ghost">Sign In</Link>
+            <Link href="/register" className="tf-btn-primary">Get Started</Link>
+          </div>
+        </nav>
+      </div>
+
+      <main className="tf-main">
+        {/* Hero Section */}
+        <section className="tf-hero">
+          <div>
+            <div className="tf-hero-badge">
+              <span className="tf-pulse-dot" />
+              <span>Programmable Public Welfare Infrastructure</span>
+            </div>
+
+            <h1 className="tf-hero-title">
+              Every Rupee Has a Purpose.{" "}
+              <span className="tf-hero-gradient">Every Purpose Has a Rule.</span>
+            </h1>
+
+            <p className="tf-hero-desc">
+              TraceFund replaces leak-prone cash subsidies with programmable digital tokens.
+              Category restrictions, vendor verification, spend caps, and fraud heuristics are
+              enforced automatically—before a single rupee leaves the ledger.
             </p>
+
+            <div className="tf-hero-ctas">
+              <Link href="/login" className="tf-cta-lg-primary">
+                <span>Launch Portal</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                  <polyline points="12 5 19 12 12 19" />
+                </svg>
+              </Link>
+              <Link href="/public" className="tf-cta-lg-secondary">
+                Explore Public Transparency
+              </Link>
+            </div>
+
+            <div className="tf-trust-row">
+              <div className="tf-trust-item">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#15803D" strokeWidth="2.4">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+                <span>Zero Manual Interference</span>
+              </div>
+              <div className="tf-trust-item">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#15803D" strokeWidth="2.4">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+                <span>Immutable Audit Trail</span>
+              </div>
+              <div className="tf-trust-item">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#15803D" strokeWidth="2.4">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+                <span>Real-Time Fraud Scoring</span>
+              </div>
+            </div>
           </div>
 
-          {/* 3D Isometric Cube Vector Matrix with Energy Lines */}
-          <div className="isometric-matrix-container">
-            <svg
-              className="floating-matrix"
-              width="320"
-              height="300"
-              viewBox="0 0 320 300"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <defs>
-                <linearGradient id="landingCubeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#00E5FF" stopOpacity="0.45" />
-                  <stop offset="100%" stopColor="#0284C7" stopOpacity="0.12" />
-                </linearGradient>
-                <linearGradient id="landingCoreGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#00E5FF" stopOpacity="0.95" />
-                  <stop offset="100%" stopColor="#38BDF8" stopOpacity="0.6" />
-                </linearGradient>
-                <linearGradient id="streamGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                  <stop offset="0%" stopColor="#00E5FF" stopOpacity="0.9" />
-                  <stop offset="100%" stopColor="#0284C7" stopOpacity="0.2" />
-                </linearGradient>
-                <filter id="glowLanding" x="-20%" y="-20%" width="140%" height="140%">
-                  <feGaussianBlur stdDeviation="4" result="blur" />
-                  <feComposite in="SourceGraphic" in2="blur" operator="over" />
-                </filter>
-              </defs>
+          {/* Live Token Enforcement Pipeline Diagram */}
+          <div className="tf-pipeline-card">
+            <div className="tf-pipe-header">
+              <span>LIVE ENFORCEMENT PIPELINE</span>
+              <span style={{ color: "#B45309", fontWeight: 600 }}>● Auto-Enforced</span>
+            </div>
 
-              {/* Cyan Energy Streams radiating outward to the right */}
-              <g opacity="0.75">
-                <path d="M 160 140 Q 220 100 310 80" stroke="url(#streamGrad)" strokeWidth="1.5" fill="none" strokeDasharray="4 3" />
-                <path d="M 160 140 Q 240 140 310 130" stroke="url(#streamGrad)" strokeWidth="1.8" fill="none" />
-                <path d="M 160 140 Q 230 180 310 200" stroke="url(#streamGrad)" strokeWidth="1.5" fill="none" strokeDasharray="3 3" />
-                <path d="M 160 140 Q 250 220 310 250" stroke="url(#streamGrad)" strokeWidth="1.2" fill="none" />
-              </g>
+            <div className="tf-pipe-node">
+              <div>
+                <div style={{ fontSize: "0.75rem", color: "#525866" }}>1. Treasury Issuance</div>
+                <div style={{ fontWeight: 600, marginTop: "0.15rem", color: "#11181C" }}>Government → Beneficiary Wallet</div>
+              </div>
+              <span style={{ fontSize: "0.8rem", color: "#B45309", fontWeight: 600 }}>Food · ₹1,000 Cap</span>
+            </div>
 
-              {/* Cube Interconnecting Lines */}
-              <g stroke="#00E5FF" strokeWidth="1.2" strokeOpacity="0.65">
-                <line x1="160" y1="60" x2="100" y2="95" />
-                <line x1="160" y1="60" x2="220" y2="95" />
-                <line x1="100" y1="95" x2="100" y2="175" />
-                <line x1="220" y1="95" x2="220" y2="175" />
-                <line x1="100" y1="175" x2="160" y2="210" />
-                <line x1="220" y1="175" x2="160" y2="210" />
+            <div className="tf-pipe-connector">↓ Spend Attempt Initiated</div>
 
-                {/* Inner Cross Connections */}
-                <line x1="160" y1="60" x2="160" y2="140" />
-                <line x1="100" y1="95" x2="160" y2="140" />
-                <line x1="220" y1="95" x2="160" y2="140" />
-                <line x1="100" y1="175" x2="160" y2="140" />
-                <line x1="220" y1="175" x2="160" y2="140" />
-                <line x1="160" y1="210" x2="160" y2="140" />
-              </g>
-
-              {/* Top Cube */}
-              <g transform="translate(160, 55)">
-                <path d="M0 -22 L20 -11 L0 0 L-20 -11 Z" fill="url(#landingCubeGrad)" stroke="#00E5FF" strokeWidth="1.5" />
-                <path d="M-20 -11 L0 0 L0 22 L-20 11 Z" fill="rgba(0,229,255,0.08)" stroke="#00E5FF" strokeWidth="1.2" />
-                <path d="M0 0 L20 -11 L20 11 L0 22 Z" fill="rgba(2,132,199,0.15)" stroke="#00E5FF" strokeWidth="1.2" />
-              </g>
-
-              {/* Top Left Cube */}
-              <g transform="translate(100, 90)">
-                <path d="M0 -20 L18 -10 L0 0 L-18 -10 Z" fill="url(#landingCubeGrad)" stroke="#00E5FF" strokeWidth="1.5" />
-                <path d="M-18 -10 L0 0 L0 20 L-18 10 Z" fill="rgba(0,229,255,0.08)" stroke="#00E5FF" strokeWidth="1.2" />
-                <path d="M0 0 L18 -10 L18 10 L0 20 Z" fill="rgba(2,132,199,0.15)" stroke="#00E5FF" strokeWidth="1.2" />
-              </g>
-
-              {/* Top Right Cube */}
-              <g transform="translate(220, 90)">
-                <path d="M0 -20 L18 -10 L0 0 L-18 -10 Z" fill="url(#landingCubeGrad)" stroke="#00E5FF" strokeWidth="1.5" />
-                <path d="M-18 -10 L0 0 L0 20 L-18 10 Z" fill="rgba(0,229,255,0.08)" stroke="#00E5FF" strokeWidth="1.2" />
-                <path d="M0 0 L18 -10 L18 10 L0 20 Z" fill="rgba(2,132,199,0.15)" stroke="#00E5FF" strokeWidth="1.2" />
-              </g>
-
-              {/* Central Glowing Core Cube */}
-              <g transform="translate(160, 140)" filter="url(#glowLanding)">
-                <path d="M0 -26 L24 -13 L0 0 L-24 -13 Z" fill="url(#landingCoreGrad)" stroke="#FFFFFF" strokeWidth="1.8" />
-                <path d="M-24 -13 L0 0 L0 26 L-24 13 Z" fill="rgba(0,229,255,0.35)" stroke="#00E5FF" strokeWidth="1.5" />
-                <path d="M0 0 L24 -13 L24 13 L0 26 Z" fill="rgba(56,189,248,0.45)" stroke="#00E5FF" strokeWidth="1.5" />
-              </g>
-
-              {/* Bottom Left Cube */}
-              <g transform="translate(100, 180)">
-                <path d="M0 -20 L18 -10 L0 0 L-18 -10 Z" fill="url(#landingCubeGrad)" stroke="#00E5FF" strokeWidth="1.5" />
-                <path d="M-18 -10 L0 0 L0 20 L-18 10 Z" fill="rgba(0,229,255,0.08)" stroke="#00E5FF" strokeWidth="1.2" />
-                <path d="M0 0 L18 -10 L18 10 L0 20 Z" fill="rgba(2,132,199,0.15)" stroke="#00E5FF" strokeWidth="1.2" />
-              </g>
-
-              {/* Bottom Right Cube */}
-              <g transform="translate(220, 180)">
-                <path d="M0 -20 L18 -10 L0 0 L-18 -10 Z" fill="url(#landingCubeGrad)" stroke="#00E5FF" strokeWidth="1.5" />
-                <path d="M-18 -10 L0 0 L0 20 L-18 10 Z" fill="rgba(0,229,255,0.08)" stroke="#00E5FF" strokeWidth="1.2" />
-                <path d="M0 0 L18 -10 L18 10 L0 20 Z" fill="rgba(2,132,199,0.15)" stroke="#00E5FF" strokeWidth="1.2" />
-              </g>
-
-              {/* Bottom Cube */}
-              <g transform="translate(160, 215)">
-                <path d="M0 -20 L18 -10 L0 0 L-18 -10 Z" fill="url(#landingCubeGrad)" stroke="#00E5FF" strokeWidth="1.5" />
-                <path d="M-18 -10 L0 0 L0 20 L-18 10 Z" fill="rgba(0,229,255,0.08)" stroke="#00E5FF" strokeWidth="1.2" />
-                <path d="M0 0 L18 -10 L18 10 L0 20 Z" fill="rgba(2,132,199,0.15)" stroke="#00E5FF" strokeWidth="1.2" />
-              </g>
-
-              {/* Glowing Node Highlights */}
-              <circle cx="160" cy="33" r="4" fill="#00E5FF" filter="url(#glowLanding)" />
-              <circle cx="82" cy="80" r="4" fill="#00E5FF" filter="url(#glowLanding)" />
-              <circle cx="238" cy="80" r="4" fill="#00E5FF" filter="url(#glowLanding)" />
-              <circle cx="82" cy="190" r="4" fill="#00E5FF" filter="url(#glowLanding)" />
-              <circle cx="238" cy="190" r="4" fill="#00E5FF" filter="url(#glowLanding)" />
-              <circle cx="160" cy="235" r="4" fill="#00E5FF" filter="url(#glowLanding)" />
-            </svg>
-          </div>
-
-          <div className="hero-baseline-text">
-            <span>The Secure Foundation</span>
-            <span className="hero-baseline-sub">of Modern Funding</span>
-          </div>
-        </div>
-
-        {/* Right Column: System Orchestration Hub */}
-        <div className="orchestration-panel">
-          <h2 className="orchestration-header">System Orchestration</h2>
-
-          {/* Interactive Hub Grid */}
-          <div className="hub-interactive-grid">
-            {/* Central Core Badge Hub */}
-            <div className="central-core-hub">
-              <svg width="34" height="34" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <circle cx="16" cy="16" r="4" fill="#00E5FF" />
-                <text x="16" y="20" fontSize="11" fontWeight="bold" textAnchor="middle" fill="#030712">T</text>
-                <circle cx="8" cy="8" r="2.5" fill="#00E5FF" />
-                <circle cx="24" cy="8" r="2.5" fill="#00E5FF" />
-                <circle cx="8" cy="24" r="2.5" fill="#00E5FF" />
-                <circle cx="24" cy="24" r="2.5" fill="#00E5FF" />
-                <line x1="10" y1="10" x2="13.5" y2="13.5" stroke="#00E5FF" strokeWidth="1.8" />
-                <line x1="22" y1="10" x2="18.5" y2="13.5" stroke="#00E5FF" strokeWidth="1.8" />
-                <line x1="10" y1="22" x2="13.5" y2="18.5" stroke="#00E5FF" strokeWidth="1.8" />
-                <line x1="22" y1="22" x2="18.5" y2="18.5" stroke="#00E5FF" strokeWidth="1.8" />
+            <div className="tf-pipe-node tf-pipe-node-active">
+              <div>
+                <div style={{ fontSize: "0.75rem", color: "#525866" }}>2. Rules Engine &amp; Smart Contract</div>
+                <div style={{ fontWeight: 600, marginTop: "0.15rem", color: "#11181C" }}>
+                  Category + Vendor Approval + Frequency Check
+                </div>
+              </div>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#14532D" strokeWidth="2">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
               </svg>
             </div>
 
-            {/* Portal Card 1: Beneficiary */}
-            <Link href="/beneficiary" className="portal-hub-card">
-              <div className="portal-card-top">
-                <div className="portal-icon-container">
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                    <circle cx="12" cy="7" r="4" />
-                  </svg>
-                </div>
-                <span className="portal-card-title">Beneficiary</span>
-              </div>
-            </Link>
+            <div className="tf-pipe-connector">↓ Deterministic Verdict</div>
 
-            {/* Portal Card 2: Vendor */}
-            <Link href="/vendor" className="portal-hub-card">
-              <div className="portal-card-top">
-                <div className="portal-icon-container">
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-                    <polyline points="9 22 9 12 15 12 15 22" />
-                  </svg>
-                </div>
-                <span className="portal-card-title">Vendor</span>
+            <div className="tf-pipe-split">
+              <div className="tf-outcome-ok">
+                <div style={{ fontWeight: 700, color: "#15803D", marginBottom: "0.2rem" }}>✓ Approved Vendor</div>
+                <div style={{ color: "#11181C" }}>Fresh Grocers (Food) — settled &amp; logged on-chain.</div>
               </div>
-            </Link>
+              <div className="tf-outcome-block">
+                <div style={{ fontWeight: 700, color: "#B91C1C", marginBottom: "0.2rem" }}>✕ Blocked Mismatch</div>
+                <div style={{ color: "#11181C" }}>Diversion attempt rejected automatically.</div>
+              </div>
+            </div>
+          </div>
+        </section>
 
-            {/* Portal Card 3: Auditor */}
-            <Link href="/auditor" className="portal-hub-card">
-              <div className="portal-card-top">
-                <div className="portal-icon-container">
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                  </svg>
-                </div>
-                <span className="portal-card-title">Auditor</span>
-              </div>
-            </Link>
-
-            {/* Portal Card 4: Public Transparency */}
-            <Link href="/public" className="portal-hub-card">
-              <div className="portal-card-top">
-                <div className="portal-icon-container">
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <circle cx="12" cy="12" r="10" />
-                    <line x1="2" y1="12" x2="22" y2="12" />
-                    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
-                  </svg>
-                </div>
-                <span className="portal-card-title">Public Transparency</span>
-              </div>
-            </Link>
+        {/* Interactive Rules Engine Simulator */}
+        <section id="simulator">
+          <div className="tf-section-head">
+            <span className="tf-eyebrow">Interactive Demo</span>
+            <h2 className="tf-section-title">Test the Programmable Rules Engine</h2>
+            <p className="tf-section-sub">
+              Pick a token category, select a merchant, and choose an amount to see how TraceFund
+              automatically approves valid welfare spending or blocks diversion.
+            </p>
           </div>
 
-          {/* Integrated Analytics Subgrid Widgets */}
-          <div className="widgets-subgrid">
-            {/* Widget 1: Donut Summary */}
-            <div className="mini-widget-card">
-              <div className="widget-header-row">
-                <span>Summary Allocation</span>
-                <span style={{ color: "#00E5FF" }}>75%</span>
+          <div className="tf-sim-grid">
+            <div className="tf-card">
+              <span className="tf-sim-label">1. Beneficiary Token Category</span>
+              <div className="tf-chip-row">
+                {Object.keys(TOKEN_CAPS).map((cat) => (
+                  <button
+                    key={cat}
+                    type="button"
+                    className={`tf-sim-chip ${simCategory === cat ? "tf-sim-chip-active" : ""}`}
+                    onClick={() => setSimCategory(cat)}
+                  >
+                    {cat} (Cap ₹{TOKEN_CAPS[cat].toLocaleString("en-IN")})
+                  </button>
+                ))}
               </div>
-              <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
-                <svg width="40" height="40" viewBox="0 0 36 36">
-                  <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="3.8" />
-                  <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#00E5FF" strokeWidth="3.8" strokeDasharray="75, 100" />
+
+              <span className="tf-sim-label">2. Target Merchant</span>
+              <div className="tf-chip-row">
+                {SIM_VENDORS.map((v) => (
+                  <button
+                    key={v.name}
+                    type="button"
+                    className={`tf-sim-chip ${simVendor.name === v.name ? "tf-sim-chip-active" : ""}`}
+                    onClick={() => setSimVendor(v)}
+                  >
+                    {v.name} · {v.category}{!v.approved ? " (Pending)" : ""}
+                  </button>
+                ))}
+              </div>
+
+              <span className="tf-sim-label">3. Spend Amount</span>
+              <div className="tf-chip-row" style={{ marginBottom: 0 }}>
+                {[450, 650, 1500, 3500].map((amt) => (
+                  <button
+                    key={amt}
+                    type="button"
+                    className={`tf-sim-chip ${simAmount === amt ? "tf-sim-chip-active" : ""}`}
+                    onClick={() => setSimAmount(amt)}
+                  >
+                    ₹{amt.toLocaleString("en-IN")}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="tf-card" style={{ display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
+              <div>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem" }}>
+                  <span style={{ fontWeight: 600, fontSize: "1.02rem", color: "#11181C" }}>Real-Time Rule Evaluation</span>
+                  <span style={{ fontSize: "0.78rem", color: "#525866" }}>
+                    {simCategory} → {simVendor.name}
+                  </span>
+                </div>
+
+                <div className="tf-check-list">
+                  <div className="tf-check-row">
+                    <span>Category Match ({simCategory} == {simVendor.category})</span>
+                    <span style={{ color: categoryMatch ? "#15803D" : "#B91C1C", fontWeight: 700 }}>
+                      {categoryMatch ? "PASS" : "FAIL"}
+                    </span>
+                  </div>
+                  <div className="tf-check-row">
+                    <span>Vendor Approval Status</span>
+                    <span style={{ color: vendorApproved ? "#15803D" : "#B91C1C", fontWeight: 700 }}>
+                      {vendorApproved ? "APPROVED" : "UNVERIFIED"}
+                    </span>
+                  </div>
+                  <div className="tf-check-row">
+                    <span>Auditor Spend Cap (≤ ₹{cap.toLocaleString("en-IN")})</span>
+                    <span style={{ color: withinCap ? "#15803D" : "#B91C1C", fontWeight: 700 }}>
+                      {withinCap ? "WITHIN CAP" : "OVER CAP"}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className={isApproved ? "tf-verdict-pass" : "tf-verdict-fail"}>
+                {isApproved
+                  ? `✓ TRANSACTION APPROVED — ₹${simAmount.toLocaleString("en-IN")} settled to ${simVendor.name} and recorded on the audit ledger.`
+                  : `✕ AUTO-REJECTED — ${rejectionReasons.join(" · ")}.`}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Role Portals */}
+        <section id="portals">
+          <div className="tf-section-head">
+            <span className="tf-eyebrow">Ecosystem Portals</span>
+            <h2 className="tf-section-title">Purpose-Built Interfaces for Every Role</h2>
+            <p className="tf-section-sub">
+              Each participant accesses a dedicated workspace with role-enforced permissions.
+            </p>
+          </div>
+
+          <div className="tf-portals-grid">
+            <Link href="/admin" className="tf-portal-card">
+              <div className="tf-portal-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M3 21h18M5 21V7l7-4 7 4v14" />
                 </svg>
-                <div>
-                  <span className="widget-value">$25,234</span>
-                  <div style={{ color: "#64748b", fontSize: "0.7rem" }}>Total Allocated</div>
-                </div>
               </div>
-            </div>
+              <div className="tf-portal-name">Government Admin</div>
+              <p className="tf-portal-desc">
+                Issue programmable tokens, approve subsidy requests, verify vendors, and monitor utilization.
+              </p>
+              <span className="tf-portal-cta">Open Admin Portal →</span>
+            </Link>
 
-            {/* Widget 2: Bar Activity Graph */}
-            <div className="mini-widget-card">
-              <div className="widget-header-row">
-                <span>Data Chart</span>
-                <span style={{ color: "#34d399" }}>Live</span>
+            <Link href="/beneficiary" className="tf-portal-card">
+              <div className="tf-portal-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <rect x="2" y="5" width="20" height="14" rx="2" />
+                  <line x1="2" y1="10" x2="22" y2="10" />
+                </svg>
               </div>
-              <div style={{ display: "flex", alignItems: "flex-end", gap: "6px", height: "32px" }}>
-                <div style={{ flex: 1, height: "45%", background: "rgba(0,229,255,0.4)", borderRadius: "3px" }} />
-                <div style={{ flex: 1, height: "70%", background: "rgba(0,229,255,0.6)", borderRadius: "3px" }} />
-                <div style={{ flex: 1, height: "100%", background: "#00E5FF", borderRadius: "3px" }} />
-                <div style={{ flex: 1, height: "60%", background: "rgba(0,229,255,0.5)", borderRadius: "3px" }} />
-                <div style={{ flex: 1, height: "85%", background: "#38BDF8", borderRadius: "3px" }} />
+              <div className="tf-portal-name">Beneficiary Wallet</div>
+              <p className="tf-portal-desc">
+                View category balances, pay approved merchants, apply for relief funds, and track analytics.
+              </p>
+              <span className="tf-portal-cta">Open Wallet →</span>
+            </Link>
+
+            <Link href="/vendor" className="tf-portal-card">
+              <div className="tf-portal-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                  <polyline points="9 22 9 12 15 12 15 22" />
+                </svg>
               </div>
-            </div>
+              <div className="tf-portal-name">Verified Vendor</div>
+              <p className="tf-portal-desc">
+                Complete KYC onboarding, display merchant QR terminals, and track instant token settlements.
+              </p>
+              <span className="tf-portal-cta">Open Vendor Portal →</span>
+            </Link>
+
+            <Link href="/auditor" className="tf-portal-card">
+              <div className="tf-portal-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                </svg>
+              </div>
+              <div className="tf-portal-name">Auditor &amp; Compliance</div>
+              <p className="tf-portal-desc">
+                Detect velocity &amp; mule anomalies, set spend caps, freeze wallets, and resolve disputes.
+              </p>
+              <span className="tf-portal-cta">Open Auditor Portal →</span>
+            </Link>
+
+            <Link href="/public" className="tf-portal-card">
+              <div className="tf-portal-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="2" y1="12" x2="22" y2="12" />
+                  <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+                </svg>
+              </div>
+              <div className="tf-portal-name">Public Transparency</div>
+              <p className="tf-portal-desc">
+                Inspect aggregate category-wise utilization and verified payouts with zero personal data exposed.
+              </p>
+              <span className="tf-portal-cta">View Public Stats →</span>
+            </Link>
+          </div>
+        </section>
+
+        {/* How It Works */}
+        <section id="architecture">
+          <div className="tf-section-head">
+            <span className="tf-eyebrow">Architecture</span>
+            <h2 className="tf-section-title">How TraceFund Eliminates Fund Leakage</h2>
           </div>
 
-          {/* Bottom Action Buttons */}
-          <div className="orchestration-actions-row">
-            <Link href="/login" className="action-btn-primary">
-              Enter Platform
-            </Link>
-            <Link href="/public" className="action-btn-secondary">
-              View Public Records
-            </Link>
+          <div className="tf-steps-grid">
+            <div className="tf-card">
+              <span className="tf-step-num">Step 01 · Tokenize</span>
+              <h3 style={{ fontSize: "1.08rem", fontWeight: 600, margin: "0.5rem 0", color: "#11181C" }}>
+                Purpose-Bound Issuance
+              </h3>
+              <p style={{ fontSize: "0.86rem", lineHeight: 1.55, color: "#525866" }}>
+                Government admins issue tokens tagged to specific categories like Food, Medicine, or
+                Education—never fungible cash.
+              </p>
+            </div>
+            <div className="tf-card">
+              <span className="tf-step-num">Step 02 · Enforce</span>
+              <h3 style={{ fontSize: "1.08rem", fontWeight: 600, margin: "0.5rem 0", color: "#11181C" }}>
+                Smart Contract &amp; Spend Rules
+              </h3>
+              <p style={{ fontSize: "0.86rem", lineHeight: 1.55, color: "#525866" }}>
+                Every payment is checked against vendor approval, category match, wallet freeze
+                status, and auditor-set frequency caps.
+              </p>
+            </div>
+            <div className="tf-card">
+              <span className="tf-step-num">Step 03 · Audit</span>
+              <h3 style={{ fontSize: "1.08rem", fontWeight: 600, margin: "0.5rem 0", color: "#11181C" }}>
+                Proactive Fraud Detection
+              </h3>
+              <p style={{ fontSize: "0.86rem", lineHeight: 1.55, color: "#525866" }}>
+                Outliers, rapid velocity bursts, and mule-vendor concentration are flagged in real
+                time while aggregate metrics stay public.
+              </p>
+            </div>
           </div>
+        </section>
+      </main>
+
+      <footer className="tf-footer">
+        <span>TraceFund — Blockchain-Based Transparent Fund Disbursement &amp; Fraud Detection</span>
+        <div style={{ display: "flex", gap: "1.25rem" }}>
+          <Link href="/public">Public Dashboard</Link>
+          <Link href="/login">Login</Link>
+          <Link href="/register">Register</Link>
         </div>
-      </div>
+      </footer>
     </div>
   );
 }

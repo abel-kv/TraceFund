@@ -3,74 +3,55 @@
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  padding: 0.875rem 1.75rem;
-  border-radius: var(--radius-full);
+  padding: 0.72rem 1.35rem;
+  border-radius: 10px;
   font-family: var(--font-family);
   font-weight: 600;
-  font-size: 1rem;
+  font-size: 0.92rem;
   cursor: pointer;
-  transition: all var(--transition-normal);
+  transition: all var(--transition-fast);
   border: none;
   outline: none;
   position: relative;
   overflow: hidden;
 }
 
-.button::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 150%;
-  height: 150%;
-  background: rgba(255, 255, 255, 0.1);
-  transform: translate(-50%, -50%) scale(0);
-  border-radius: 50%;
-  transition: transform 0.5s ease-out;
-}
-
-.button:active::after {
-  transform: translate(-50%, -50%) scale(1);
-  transition: transform 0s;
-}
-
 .primary {
-  background: var(--gradient-brand);
-  color: white;
-  box-shadow: 0 2px 8px 0 rgba(var(--accent-primary-rgb), 0.2);
+  background: #14532D;
+  color: #FFFFFF;
+  box-shadow: 0 2px 8px rgba(20, 83, 45, 0.2);
 }
 
-.primary:hover {
-  box-shadow: 0 2px 12px 0 rgba(var(--accent-primary-rgb), 0.25);
+.primary:hover:not(:disabled) {
+  background: #166534;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(20, 83, 45, 0.26);
 }
 
 .secondary {
-  background: rgba(255, 255, 255, 0.05);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid var(--border-light);
-  color: var(--text-primary);
+  background: #FFFFFF;
+  border: 1px solid #E4E2DC;
+  color: #11181C;
 }
 
-.secondary:hover {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: var(--border-light-hover);
+.secondary:hover:not(:disabled) {
+  background: #F7F6F2;
+  border-color: #CFCBC2;
 }
 
 .danger {
-  background: var(--accent-danger);
-  color: white;
-  box-shadow: 0 4px 14px 0 rgba(248, 113, 113, 0.4);
+  background: #FEE2E2;
+  border: 1px solid #FECACA;
+  color: #B91C1C;
 }
 
-.danger:hover {
-  background: #ef4444;
-  transform: translateY(-2px);
-  box-shadow: 0 0 20px rgba(248, 113, 113, 0.5);
+.danger:hover:not(:disabled) {
+  background: #FECACA;
+  color: #991B1B;
 }
 
 .disabled {
-  opacity: 0.5;
+  opacity: 0.45;
   cursor: not-allowed;
   transform: none !important;
   box-shadow: none !important;

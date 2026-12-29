@@ -1,10 +1,14 @@
+/*
+ * Route: /auditor/trail (Auditor Full Transaction Ledger)
+ */
 "use client";
 
 import { useState, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/Card/Card";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, StatusBadge } from "@/components/ui/Table/Table";
-import Link from "next/link";
+import { Button } from "@/components/ui/Button/Button";
 import { API_URL } from "@/lib/api";
+import { downloadCsv } from "@/lib/csv";
 
 interface TrailTx {
   id: number;
@@ -21,6 +25,16 @@ function formatDate(iso: string) {
   return new Date(iso).toLocaleString("en-IN", {
     day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit",
   });
+}
+
+function exportCsv(txs: TrailTx[]) {
+  downloadCsv(
+    "tracefund-transaction-ledger.csv",
+    ["Transaction ID", "Date", "Beneficiary", "Vendor", "Category", "Amount", "Status"],
+    txs.map((tx) => [
+      tx.id, formatDate(tx.date), tx.sender_name || "", tx.vendor_name, tx.fund_type, tx.amount.toFixed(2), tx.status,
+    ])
+  );
 }
 
 export default function AuditorTrail() {
@@ -49,12 +63,18 @@ export default function AuditorTrail() {
   }, []);
 
   return (
-    <div>
-      <div style={{ display: "flex", gap: "1rem", alignItems: "center", marginBottom: "2rem" }}>
-        <Link href="/auditor" style={{ color: "var(--text-secondary)", textDecoration: "none" }}>
-          &larr; Back to Dashboard
-        </Link>
-        <h1 style={{ fontSize: "2rem", fontWeight: 600, margin: 0 }}>Full Transaction Ledger</h1>
+    <div className="tf-page">
+      <div className="tf-header">
+        <div className="tf-header-left">
+          <h1 className="tf-title">Full Transaction Ledger</h1>
+          <p className="tf-subtitle">Complete immutable disbursement trail across beneficiaries and vendors</p>
+        </div>
+        <div style={{ display: "flex", gap: "0.75rem", alignItems: "center" }}>
+          <span className="tf-pill tf-pill-cyan">{txs.length} Entries</span>
+          <Button variant="secondary" onClick={() => exportCsv(txs)} disabled={txs.length === 0}>
+            Export Compliance Report (CSV)
+          </Button>
+        </div>
       </div>
 
       <Card>
@@ -79,19 +99,19 @@ export default function AuditorTrail() {
               <TableBody>
                 {txs.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={7} style={{ textAlign: "center", color: "var(--text-secondary)", padding: "2rem" }}>
+                    <TableCell colSpan={7} style={{ textAlign: "center", color: "var(--text-secondary)", padding: "2.5rem" }}>
                       No transactions recorded yet.
                     </TableCell>
                   </TableRow>
                 ) : (
                   txs.map((tx) => (
                     <TableRow key={tx.id}>
-                      <TableCell style={{ color: "var(--text-secondary)" }}>{formatDate(tx.date)}</TableCell>
-                      <TableCell style={{ fontFamily: "var(--font-mono)", fontSize: "0.875rem" }}>#{tx.id}</TableCell>
-                      <TableCell>{tx.sender_name || "—"}</TableCell>
+                      <TableCell style={{ color: "var(--text-secondary)", fontSize: "0.85rem" }}>{formatDate(tx.date)}</TableCell>
+                      <TableCell style={{ color: "var(--text-secondary)", fontWeight: 600 }}>#TX-{tx.id}</TableCell>
+                      <TableCell style={{ fontWeight: 500 }}>{tx.sender_name || "—"}</TableCell>
                       <TableCell>{tx.vendor_name}</TableCell>
                       <TableCell>{tx.fund_type}</TableCell>
-                      <TableCell style={{ fontWeight: 600 }}>₹{tx.amount.toFixed(2)}</TableCell>
+                      <TableCell style={{ fontWeight: 600 }}>₹{tx.amount.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</TableCell>
                       <TableCell>
                         <StatusBadge status={tx.status} />
                       </TableCell>

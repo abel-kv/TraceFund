@@ -1,51 +1,47 @@
-/* Beneficiary Digital Wallet Page Styles */
+/* Beneficiary Digital Wallet Page Styles — Warm Alabaster & Forest Green */
 
 .wallet-page-container {
   display: flex;
   flex-direction: column;
-  gap: 2.25rem;
+  gap: 2rem;
 }
 
 .wallet-page-title {
-  font-size: 1.85rem;
+  font-size: 1.75rem;
   font-weight: 700;
-  color: #ffffff;
+  color: #11181C;
   letter-spacing: -0.02em;
 }
 
 /* Main Wallet Banner Card */
 .wallet-main-banner {
-  background: rgba(10, 16, 28, 0.75);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  border: 1.5px solid rgba(0, 229, 255, 0.28);
-  border-radius: 28px;
-  padding: 2.25rem 2.5rem;
-  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 0 30px rgba(0, 229, 255, 0.1);
+  background: #FFFFFF;
+  border: 1px solid #E4E2DC;
+  border-radius: 22px;
+  padding: 2rem 2.25rem;
+  box-shadow: 0 6px 24px rgba(17, 24, 28, 0.05);
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 0.65rem;
   position: relative;
   overflow: hidden;
 }
 
-/* Right background node mesh pattern */
 .wallet-banner-mesh {
   position: absolute;
   top: 0;
   right: 0;
   bottom: 0;
-  width: 45%;
-  background-image: radial-gradient(rgba(0, 229, 255, 0.15) 1.2px, transparent 1.2px);
-  background-size: 24px 24px;
-  opacity: 0.25;
+  width: 40%;
+  background-image: radial-gradient(rgba(20, 83, 45, 0.12) 1.2px, transparent 1.2px);
+  background-size: 22px 22px;
+  opacity: 0.45;
   pointer-events: none;
-  border-radius: 0 28px 28px 0;
 }
 
 .wallet-banner-label {
-  color: #94a3b8;
-  font-size: 1.05rem;
+  color: #525866;
+  font-size: 0.95rem;
   font-weight: 500;
 }
 
@@ -56,43 +52,42 @@
 }
 
 .wallet-main-balance {
-  font-size: 3.25rem;
+  font-size: 3rem;
   font-weight: 700;
-  color: #ffffff;
+  color: #11181C;
   letter-spacing: -0.03em;
-  filter: drop-shadow(0 0 15px rgba(0, 229, 255, 0.25));
 }
 
 .wallet-trend-indicator {
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: rgba(52, 211, 153, 0.12);
-  border: 1px solid rgba(52, 211, 153, 0.4);
-  color: #34d399;
+  background: #DCFCE7;
+  border: 1px solid #BBF7D0;
+  color: #15803D;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .wallet-user-name {
-  color: #cbd5e1;
-  font-size: 0.95rem;
+  color: #525866;
+  font-size: 0.92rem;
   font-weight: 500;
 }
 
 /* Category Balances Section */
 .category-balances-title {
-  font-size: 1.35rem;
+  font-size: 1.25rem;
   font-weight: 600;
-  color: #ffffff;
-  margin-bottom: 1.25rem;
+  color: #11181C;
+  margin-bottom: 1.15rem;
 }
 
 .category-balances-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 1.25rem;
+  gap: 1.15rem;
 }
 
 @media (max-width: 1100px) {
@@ -108,23 +103,21 @@
 }
 
 .category-balance-card {
-  background: rgba(10, 16, 28, 0.75);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 20px;
+  background: #FFFFFF;
+  border: 1px solid #E4E2DC;
+  border-radius: 18px;
   padding: 1.25rem 1.15rem;
   display: flex;
   flex-direction: column;
   gap: 0.85rem;
-  transition: all 0.25s ease;
+  box-shadow: 0 2px 10px rgba(17, 24, 28, 0.03);
+  transition: all 0.2s ease;
 }
 
 .category-balance-card:hover {
-  background: rgba(15, 23, 42, 0.85);
-  border-color: rgba(0, 229, 255, 0.35);
+  border-color: #14532D;
   transform: translateY(-2px);
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5), 0 0 20px rgba(0, 229, 255, 0.15);
+  box-shadow: 0 8px 20px rgba(17, 24, 28, 0.07);
 }
 
 .category-card-header {
@@ -136,42 +129,42 @@
 .category-icon-badge {
   width: 38px;
   height: 38px;
-  border-radius: 12px;
-  background: rgba(0, 229, 255, 0.1);
-  border: 1px solid rgba(0, 229, 255, 0.25);
+  border-radius: 10px;
+  background: #DCFCE7;
+  border: 1px solid #BBF7D0;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #00E5FF;
+  color: #14532D;
   flex-shrink: 0;
 }
 
 .category-title {
-  color: #94a3b8;
+  color: #525866;
   font-size: 0.95rem;
   font-weight: 500;
 }
 
 .category-amount-val {
-  font-size: 1.55rem;
+  font-size: 1.5rem;
   font-weight: 700;
-  color: #ffffff;
+  color: #11181C;
   letter-spacing: -0.01em;
 }
 
 .pay-vendor-btn {
   width: 100%;
   padding: 0.6rem;
-  border-radius: 12px;
-  border: 1px solid rgba(0, 229, 255, 0.3);
-  background: rgba(15, 23, 42, 0.6);
-  color: #ffffff;
-  font-size: 0.875rem;
-  font-weight: 500;
+  border-radius: 10px;
+  border: 1px solid #14532D;
+  background: #14532D;
+  color: #FFFFFF;
+  font-size: 0.86rem;
+  font-weight: 600;
   cursor: pointer;
   text-decoration: none;
   text-align: center;
-  transition: all 0.2s ease;
+  transition: all 0.15s ease;
   font-family: inherit;
   display: flex;
   align-items: center;
@@ -179,8 +172,5 @@
 }
 
 .pay-vendor-btn:hover {
-  background: rgba(0, 229, 255, 0.12);
-  border-color: #00E5FF;
-  color: #00E5FF;
-  box-shadow: 0 0 15px rgba(0, 229, 255, 0.2);
+  background: #166534;
 }

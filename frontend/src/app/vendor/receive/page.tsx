@@ -1,6 +1,6 @@
 'use client';
 
-import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/Card/Card';
+import { Card, CardContent } from '@/components/ui/Card/Card';
 import { API_URL } from '@/lib/api';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -9,6 +9,7 @@ interface VendorProfile {
   id: number;
   business_name: string;
   category: string;
+  approval_status?: string;
 }
 
 export default function ReceivePayment() {
@@ -34,46 +35,40 @@ export default function ReceivePayment() {
   }, []);
 
   return (
-    <div style={{ maxWidth: '600px', margin: '0 auto', textAlign: 'center' }}>
-      <h1 style={{ fontSize: '2rem', marginBottom: '2rem', fontWeight: 600 }}>Receive Payment</h1>
+    <div className="tf-page" style={{ maxWidth: '640px' }}>
+      <div className="tf-header">
+        <div className="tf-header-left">
+          <h1 className="tf-title">Receive Payment</h1>
+          <p className="tf-subtitle">Merchant terminal QR for category-verified TraceFund transfers</p>
+        </div>
+        {vendor && <span className="tf-pill tf-pill-cyan">{vendor.category} Terminal</span>}
+      </div>
 
       <Card style={{ position: 'relative', overflow: 'hidden' }}>
-        <div style={{
-          position: 'absolute', top: '50%', left: '50%',
-          transform: 'translate(-50%, -50%)',
-          width: '300px', height: '300px',
-          background: 'var(--accent-primary)',
-          filter: 'blur(100px)', opacity: 0.15,
-          zIndex: 0, pointerEvents: 'none'
-        }} />
-
-        <CardHeader style={{ justifyContent: 'center', zIndex: 1, position: 'relative' }}>
-          <CardTitle>Scan to Pay</CardTitle>
-        </CardHeader>
-        <CardContent style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2.5rem', zIndex: 1, position: 'relative' }}>
+        <CardContent style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1.75rem', padding: '1rem 0' }}>
           {vendor ? (
-            <p style={{ color: 'var(--text-secondary)', fontSize: '1.1rem' }}>
+            <p style={{ color: 'var(--text-secondary)', fontSize: '0.95rem', textAlign: 'center', maxWidth: '420px' }}>
               Show this QR code to beneficiaries to accept TraceFund tokens for <strong style={{ color: 'var(--text-primary)' }}>{vendor.category}</strong>.
             </p>
           ) : (
-            <p style={{ color: 'var(--text-secondary)', fontSize: '1.1rem' }}>
+            <p style={{ color: 'var(--text-secondary)', fontSize: '0.95rem' }}>
               Register as a vendor first to receive payments.
             </p>
           )}
 
           <div style={{
-            width: '280px', height: '280px', background: 'white',
-            borderRadius: '24px', display: 'flex', alignItems: 'center',
+            width: '260px', height: '260px', background: '#ffffff',
+            borderRadius: '22px', display: 'flex', alignItems: 'center',
             justifyContent: 'center',
-            boxShadow: pulse ? '0 0 40px rgba(var(--accent-primary-rgb), 0.4)' : '0 0 20px rgba(var(--accent-primary-rgb), 0.2)',
-            transition: 'box-shadow 1s ease-in-out', padding: '1.5rem', position: 'relative'
+            boxShadow: pulse ? '0 0 36px rgba(0, 229, 255, 0.35)' : '0 0 18px rgba(0, 229, 255, 0.18)',
+            transition: 'box-shadow 1s ease-in-out', padding: '1.25rem', position: 'relative'
           }}>
-            <div style={{ position: 'absolute', top: '10px', left: '10px', width: '30px', height: '30px', borderTop: '4px solid var(--accent-primary)', borderLeft: '4px solid var(--accent-primary)', borderRadius: '8px 0 0 0' }} />
-            <div style={{ position: 'absolute', top: '10px', right: '10px', width: '30px', height: '30px', borderTop: '4px solid var(--accent-primary)', borderRight: '4px solid var(--accent-primary)', borderRadius: '0 8px 0 0' }} />
-            <div style={{ position: 'absolute', bottom: '10px', left: '10px', width: '30px', height: '30px', borderBottom: '4px solid var(--accent-primary)', borderLeft: '4px solid var(--accent-primary)', borderRadius: '0 0 0 8px' }} />
-            <div style={{ position: 'absolute', bottom: '10px', right: '10px', width: '30px', height: '30px', borderBottom: '4px solid var(--accent-primary)', borderRight: '4px solid var(--accent-primary)', borderRadius: '0 0 8px 0' }} />
+            <div style={{ position: 'absolute', top: '10px', left: '10px', width: '26px', height: '26px', borderTop: '4px solid #14532D', borderLeft: '4px solid #14532D', borderRadius: '8px 0 0 0' }} />
+            <div style={{ position: 'absolute', top: '10px', right: '10px', width: '26px', height: '26px', borderTop: '4px solid #14532D', borderRight: '4px solid #14532D', borderRadius: '0 8px 0 0' }} />
+            <div style={{ position: 'absolute', bottom: '10px', left: '10px', width: '26px', height: '26px', borderBottom: '4px solid #14532D', borderLeft: '4px solid #14532D', borderRadius: '0 0 0 8px' }} />
+            <div style={{ position: 'absolute', bottom: '10px', right: '10px', width: '26px', height: '26px', borderBottom: '4px solid #14532D', borderRight: '4px solid #14532D', borderRadius: '0 0 8px 0' }} />
 
-            <svg width="220" height="220" viewBox="0 0 200 200" style={{ fill: '#0a0a0a' }}>
+            <svg width="200" height="200" viewBox="0 0 200 200" style={{ fill: '#11181C' }}>
               <rect x="10" y="10" width="50" height="50" rx="8" />
               <rect x="20" y="20" width="30" height="30" fill="#fff" rx="4" />
               <rect x="25" y="25" width="20" height="20" rx="4" />
@@ -93,24 +88,20 @@ export default function ReceivePayment() {
               <rect x="70" y="140" width="20" height="50" rx="10" />
               <circle cx="115" cy="165" r="10" />
               <rect x="140" y="140" width="50" height="20" rx="10" />
-              <circle cx="175" cy="175" r="8" fill="var(--accent-primary)" />
+              <circle cx="175" cy="175" r="8" fill="#06b6d4" />
             </svg>
           </div>
 
           {vendor && (
-            <div style={{ width: '100%' }}>
-              <label style={{ fontSize: '0.875rem', fontWeight: 500, color: 'var(--text-secondary)' }}>
-                Vendor ID
-              </label>
+            <div style={{ width: '100%', textAlign: 'center' }}>
+              <span className="tf-kpi-label">Merchant Identifier</span>
               <div style={{
-                marginTop: '0.75rem', padding: '1.25rem',
-                background: 'rgba(255,255,255,0.02)', borderRadius: 'var(--radius-md)',
-                border: '1px solid rgba(255,255,255,0.1)',
-                fontFamily: 'var(--font-mono)', fontSize: '1.1rem',
-                letterSpacing: '1px', color: 'var(--accent-primary)',
-                display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem'
+                marginTop: '0.5rem', padding: '0.9rem 1.25rem',
+                background: '#F7F6F2', borderRadius: '12px',
+                border: '1px solid #E4E2DC',
+                fontSize: '1rem', fontWeight: 600, color: '#14532D',
               }}>
-                {vendor.business_name} (ID: {vendor.id})
+                {vendor.business_name} · ID #{vendor.id}
               </div>
             </div>
           )}

@@ -2,8 +2,10 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, StatusBadge } from '@/components/ui/Table/Table';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/Card/Card';
+import { Button } from '@/components/ui/Button/Button';
 import { API_URL } from '@/lib/api';
 
 interface VendorProfile {
@@ -57,16 +59,21 @@ export default function VendorDashboard() {
 
   if (!vendor) {
     return (
-      <div style={{ textAlign: "center", padding: "4rem" }}>
-        <h1 style={{ fontSize: "2rem", marginBottom: "1rem", fontWeight: 600 }}>Vendor Dashboard</h1>
+      <div className="tf-page" style={{ maxWidth: "680px" }}>
+        <div className="tf-header">
+          <div className="tf-header-left">
+            <h1 className="tf-title">Vendor Dashboard</h1>
+            <p className="tf-subtitle">Complete business onboarding to begin accepting restricted tokens</p>
+          </div>
+        </div>
         <Card>
-          <CardContent>
-            <p style={{ color: "var(--text-secondary)", padding: "2rem" }}>
-              You haven&apos;t registered as a vendor yet.{" "}
-              <a href="/vendor/register" style={{ color: "var(--accent-primary)", textDecoration: "underline" }}>
-                Register now
-              </a>
+          <CardContent style={{ textAlign: "center", padding: "2rem 1rem", display: "flex", flexDirection: "column", alignItems: "center", gap: "1rem" }}>
+            <p style={{ color: "var(--text-secondary)" }}>
+              You haven&apos;t registered a vendor profile yet.
             </p>
+            <Link href="/vendor/register">
+              <Button>Register Business</Button>
+            </Link>
           </CardContent>
         </Card>
       </div>
@@ -78,53 +85,53 @@ export default function VendorDashboard() {
     .reduce((acc, curr) => acc + curr.amount, 0);
 
   return (
-    <div>
-      <h1 style={{ fontSize: "2rem", marginBottom: "2rem", fontWeight: 600 }}>Vendor Dashboard</h1>
-
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))", gap: "2rem", marginBottom: "2rem" }}>
-        <Card style={{
-          background: "rgba(15, 23, 42, 0.8)",
-          backdropFilter: "blur(16px)",
-          border: "2px solid rgba(6, 182, 212, 0.6)",
-          boxShadow: "0 0 40px rgba(6, 182, 212, 0.3), inset 0 0 20px rgba(6, 182, 212, 0.1)"
-        }}>
-          <CardContent style={{ padding: "2rem" }}>
-            <p style={{ opacity: 0.9, fontSize: "1.1rem", marginBottom: "0.5rem" }}>Total Settled</p>
-            <h2 style={{ fontSize: "3rem", fontWeight: 700 }}>₹{totalSettled.toFixed(2)}</h2>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>Registration Status</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div style={{ display: "flex", alignItems: "center", gap: "1rem", marginTop: "1rem" }}>
-              <StatusBadge status={vendor.approval_status} />
-              <span style={{ color: "var(--text-secondary)" }}>Category: <strong>{vendor.category}</strong></span>
-            </div>
-            <p style={{ marginTop: "1rem", fontSize: "0.875rem", color: "var(--text-secondary)" }}>
-              {vendor.approval_status === "approved"
-                ? `Your wallet is approved to accept restricted tokens for ${vendor.category}.`
-                : vendor.approval_status === "pending"
-                ? "Your registration is pending government approval."
-                : "Your registration has been rejected."}
-            </p>
-          </CardContent>
-        </Card>
+    <div className="tf-page">
+      <div className="tf-header">
+        <div className="tf-header-left">
+          <h1 className="tf-title">{vendor.business_name}</h1>
+          <p className="tf-subtitle">Merchant settlement overview and incoming category-restricted payments</p>
+        </div>
+        <div style={{ display: "flex", gap: "0.75rem", alignItems: "center" }}>
+          <StatusBadge status={vendor.approval_status} />
+          <Link href="/vendor/receive">
+            <Button variant="secondary">Receive Payment</Button>
+          </Link>
+        </div>
       </div>
 
-      <h3 style={{ fontSize: "1.25rem", marginBottom: "1rem", fontWeight: 500 }}>Recent Incoming Payments</h3>
+      <div className="tf-kpi-grid">
+        <div className="tf-kpi-card" style={{ borderColor: "#BBF7D0" }}>
+          <span className="tf-kpi-label">Total Settled</span>
+          <span className="tf-kpi-value" style={{ color: "#15803D" }}>
+            ₹{totalSettled.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+          </span>
+          <span className="tf-kpi-hint">Approved token settlements</span>
+        </div>
+        <div className="tf-kpi-card">
+          <span className="tf-kpi-label">Authorized Category</span>
+          <span className="tf-kpi-value" style={{ color: "#14532D" }}>{vendor.category}</span>
+          <span className="tf-kpi-hint">Smart-contract restricted bucket</span>
+        </div>
+        <div className="tf-kpi-card">
+          <span className="tf-kpi-label">Incoming Transfers</span>
+          <span className="tf-kpi-value">{transactions.length}</span>
+          <span className="tf-kpi-hint">Total recorded customer payments</span>
+        </div>
+      </div>
 
       <Card>
+        <CardHeader>
+          <CardTitle>Recent Incoming Payments</CardTitle>
+        </CardHeader>
         <CardContent style={{ padding: 0 }}>
           {transactions.length === 0 ? (
-            <p style={{ padding: "2rem", color: "var(--text-secondary)", textAlign: "center" }}>No transactions yet</p>
+            <p style={{ padding: "2.5rem", color: "var(--text-secondary)", textAlign: "center" }}>No incoming transactions yet</p>
           ) : (
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Date & Time</TableHead>
+                  <TableHead>Trace ID</TableHead>
+                  <TableHead>Date &amp; Time</TableHead>
                   <TableHead>Fund Type</TableHead>
                   <TableHead>Amount</TableHead>
                   <TableHead>Status</TableHead>
@@ -133,11 +140,12 @@ export default function VendorDashboard() {
               <TableBody>
                 {transactions.map(tx => (
                   <TableRow key={tx.id}>
-                    <TableCell style={{ color: "var(--text-secondary)" }}>
-                      {tx.date ? new Date(tx.date).toLocaleString() : "—"}
+                    <TableCell style={{ color: "var(--text-secondary)", fontWeight: 600 }}>#TX-{tx.id}</TableCell>
+                    <TableCell style={{ color: "var(--text-secondary)", fontSize: "0.85rem" }}>
+                      {tx.date ? new Date(tx.date).toLocaleString("en-IN", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "—"}
                     </TableCell>
                     <TableCell>{tx.fund_type}</TableCell>
-                    <TableCell style={{ fontWeight: 600 }}>₹{tx.amount.toFixed(2)}</TableCell>
+                    <TableCell style={{ fontWeight: 600 }}>₹{tx.amount.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</TableCell>
                     <TableCell><StatusBadge status={tx.status} /></TableCell>
                   </TableRow>
                 ))}
