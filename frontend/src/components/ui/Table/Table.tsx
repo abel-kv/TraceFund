@@ -35,7 +35,9 @@ export const StatusBadge: React.FC<{ status: 'approved' | 'rejected' | 'pending'
   const normalized = status.toLowerCase();
   let className = styles.statusBadge;
   if (normalized === 'approved' || normalized === 'success') className += ` ${styles.statusApproved}`;
-  else if (normalized === 'rejected' || normalized === 'failed') className += ` ${styles.statusRejected}`;
+  else if (normalized === 'rejected' || normalized === 'failed' || normalized === 'denied') className += ` ${styles.statusRejected}`;
+  else if (normalized === 'disputed' || normalized === 'pending') className += ` ${styles.statusPending}`;
+  else if (normalized === 'refunded') className += ` ${styles.statusRefunded}`;
   else className += ` ${styles.statusPending}`;
 
   return <span className={className}>{status}</span>;

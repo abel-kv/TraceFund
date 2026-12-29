@@ -25,6 +25,8 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children, role
     { name: 'Wallet', path: '/beneficiary', icon: '💳' },
     { name: 'Transactions', path: '/beneficiary/history', icon: '⇄' },
     { name: 'Pay Vendors', path: '/beneficiary/pay', icon: '👥' },
+    { name: 'Apply for Funds', path: '/beneficiary/apply', icon: '📋' },
+    { name: 'Analytics', path: '/beneficiary/analytics', icon: '📈' },
     { name: 'Notifications', path: '/beneficiary/notifications', icon: '🔔' },
     { name: 'Profile', path: '/beneficiary/profile', icon: '👤' },
   ] : role === 'vendor' ? [
@@ -34,10 +36,15 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children, role
     { name: 'Settings', path: '/vendor/settings', icon: '⚙️' },
   ] : role === 'auditor' ? [
     { name: 'Fraud Dashboard', path: '/auditor', icon: '🛡️' },
+    { name: 'Flagged Transactions', path: '/auditor/flags', icon: '🚩' },
+    { name: 'Spend Rules', path: '/auditor/limits', icon: '🎯' },
+    { name: 'Wallets & Freeze', path: '/auditor/wallets', icon: '🔒' },
     { name: 'Transaction Trail', path: '/auditor/trail', icon: '📜' },
+    { name: 'Disputes', path: '/auditor/disputes', icon: '⚖️' },
     { name: 'Audit Logs', path: '/auditor/logs', icon: '📋' },
   ] : [
     { name: 'Issue Fund', path: '/admin', icon: '🏛️' },
+    { name: 'Fund Requests', path: '/admin/requests', icon: '📨' },
     { name: 'Vendor Approval', path: '/admin/vendors', icon: '✅' },
     { name: 'Fund Types', path: '/admin/fund-types', icon: '📁' },
     { name: 'Transactions', path: '/admin/transactions', icon: '📊' },
